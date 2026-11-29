@@ -1,168 +1,288 @@
-/* GTA VI Vice City Graphical Theme Styles for PatoghGame */
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Orbitron:wght@600;800;900&display=swap');
+/* ==========================================================================
+   PATOGH GAME — VICE CITY EDITION | AAA DESIGN SYSTEM
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  --vice-pink: #ff2a85;
-  --vice-purple: #7928ca;
-  --vice-cyan: #00f2fe;
-  --vice-amber: #ffb703;
+  --vice-pink: #FF3E9D;
+  --neon-cyan: #00D9FF;
+  --sunset-orange: #FF8748;
+  --electric-purple: #8A4FFF;
+
+  --midnight-navy: #080B18;
+  --deep-ocean: #10152A;
+  --dark-purple: #191329;
+
+  --warm-sand: #F5D4A4;
+  --vice-white: #F5F5F7;
+  --muted-gray: #9297A8;
 }
 
-.vice-gradient-bg {
-  background: radial-gradient(circle at 50% -20%, #3d0442 0%, #160426 45%, #070210 90%);
+html {
+  background-color: var(--midnight-navy);
+  color: var(--vice-white);
+  scroll-behavior: smooth;
 }
 
-/* Neon Text Glows */
-.neon-pink-text {
-  text-shadow: 0 0 6px rgba(255, 42, 133, 0.8), 0 0 18px rgba(255, 42, 133, 0.5), 0 0 32px rgba(255, 42, 133, 0.3);
+body {
+  background-color: var(--midnight-navy);
+  color: var(--vice-white);
+  font-family: 'Vazirmatn', 'Estedad', 'Inter', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-.neon-cyan-text {
-  text-shadow: 0 0 6px rgba(0, 242, 254, 0.85), 0 0 18px rgba(0, 242, 254, 0.5), 0 0 32px rgba(0, 242, 254, 0.3);
+/* Typography Helpers */
+.font-display-en {
+  font-family: 'Bebas Neue', 'Space Grotesk', sans-serif;
+  letter-spacing: 0.06em;
 }
 
-.neon-amber-text {
-  text-shadow: 0 0 6px rgba(255, 183, 3, 0.8), 0 0 16px rgba(255, 183, 3, 0.45);
-}
-
-/* Graphical Venue Cards */
-.venue-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.85);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.venue-card:hover {
-  transform: translateY(-6px) scale(1.015);
-}
-
-.venue-card-pink:hover {
-  border-color: rgba(255, 42, 133, 0.85);
-  box-shadow: 0 0 30px -5px rgba(255, 42, 133, 0.55);
-}
-
-.venue-card-cyan:hover {
-  border-color: rgba(0, 242, 254, 0.85);
-  box-shadow: 0 0 30px -5px rgba(0, 242, 254, 0.55);
-}
-
-.venue-card-amber:hover {
-  border-color: rgba(255, 183, 3, 0.85);
-  box-shadow: 0 0 30px -5px rgba(255, 183, 3, 0.55);
-}
-
-/* Torn-Paper Heist Contract Card (Matches Mockup) */
-.heist-contract-box {
-  background: linear-gradient(145deg, rgba(20, 12, 32, 0.94), rgba(10, 6, 18, 0.98));
-  border: 1.5px solid rgba(255, 183, 3, 0.55);
-  box-shadow: 0 0 25px -8px rgba(255, 183, 3, 0.35), inset 0 0 20px rgba(255, 183, 3, 0.08);
-  transition: all 0.25s ease;
-}
-
-.heist-contract-box:hover {
-  border-color: #ff2a85;
-  box-shadow: 0 0 30px -5px rgba(255, 42, 133, 0.45);
-  transform: translateY(-3px);
-}
-
-.torn-paper-stamp {
-  background: linear-gradient(135deg, #f5e6c8 0%, #e6cea3 100%);
-  color: #1a110a;
-  clip-path: polygon(
-    2% 0%, 96% 2%, 100% 14%, 97% 28%, 100% 45%, 96% 63%, 99% 82%, 95% 100%,
-    75% 97%, 55% 100%, 35% 96%, 15% 100%, 0% 96%, 3% 76%, 0% 55%, 4% 34%, 0% 15%
-  );
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
-}
-
-/* Billboard Screen Overlay on Street Scene */
-.billboard-overlay {
-  transform: perspective(1100px) rotateY(8deg) skewY(1.2deg);
-  transform-origin: center center;
-}
-
-/* City Hotspot Pulsing Pin */
-.city-hotspot-ping {
-  animation: hotspotPulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes hotspotPulse {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.75);
-  }
-  70% {
-    transform: scale(1.05);
-    box-shadow: 0 0 0 14px rgba(0, 242, 254, 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(0, 242, 254, 0);
-  }
-}
-
-/* Wanted Stars Animation */
-@keyframes starPulse {
-  0%, 100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 4px #ffb703);
-  }
-  50% {
-    transform: scale(1.16);
-    filter: drop-shadow(0 0 9px #ff2a85);
-  }
-}
-
-.wanted-star-active {
-  color: #ffb703;
-  animation: starPulse 1.4s infinite ease-in-out;
-}
-
-/* Minimap / Radar HUD */
-.radar-hud {
-  width: 96px;
-  height: 96px;
-  border: 3px solid rgba(0, 242, 254, 0.8);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 242, 254, 0.22) 0%, rgba(8, 3, 20, 0.92) 72%);
-  box-shadow: 0 0 22px rgba(0, 242, 254, 0.45), inset 0 0 12px rgba(0, 242, 254, 0.25);
-  position: relative;
-}
-
-.radar-sweep {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(0, 242, 254, 0.5) 0deg, transparent 65deg, transparent 360deg);
-  animation: radarSpin 3.6s linear infinite;
-}
-
-@keyframes radarSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* Scanline Overlay */
-.scanlines {
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
-    rgba(0, 0, 0, 0.35) 50%
-  );
-  background-size: 100% 3px;
-  pointer-events: none;
-}
-
-/* GTA Font Helpers */
-.font-gta {
-  font-family: 'Anton', 'Bungee', sans-serif;
-  letter-spacing: 1px;
+.font-space {
+  font-family: 'Space Grotesk', 'Vazirmatn', sans-serif;
 }
 
 .font-hud {
   font-family: 'Orbitron', monospace;
+}
+
+/* Subtle Chromatic Aberration (AAA Title Treatment) */
+.chromatic-title {
+  text-shadow:
+    -1.5px 0 rgba(0, 217, 255, 0.55),
+    1.5px 0 rgba(255, 62, 157, 0.55),
+    0 12px 35px rgba(0, 0, 0, 0.85);
+}
+
+/* Controlled Neon Text Accents */
+.neon-pink-glow {
+  text-shadow: 0 0 10px rgba(255, 62, 157, 0.65), 0 0 28px rgba(255, 62, 157, 0.35);
+}
+
+.neon-cyan-glow {
+  text-shadow: 0 0 10px rgba(0, 217, 255, 0.65), 0 0 28px rgba(0, 217, 255, 0.35);
+}
+
+/* Film Grain & Light Leaks */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.perspective-grid {
+  background-image:
+    linear-gradient(to right, rgba(138, 79, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 217, 255, 0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(600px) rotateX(60deg);
+  transform-origin: center top;
+}
+
+/* Cinematic Intro Loader */
+#vice-preloader {
+  background: radial-gradient(circle at 50% 45%, #191329 0%, #080B18 75%);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+}
+
+#vice-preloader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Floating Navigation States */
+.vice-nav {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease;
+}
+
+.vice-nav.is-scrolled {
+  background: rgba(8, 11, 24, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom-color: rgba(255, 62, 157, 0.28);
+  box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.75);
+}
+
+/* Interactive City Map Pins */
+.map-pin-btn {
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.map-pin-btn:hover,
+.map-pin-btn.is-active {
+  transform: translate(-50%, -50%) scale(1.12);
+  z-index: 30;
+}
+
+.map-pin-ring {
+  animation: mapPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes mapPing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  75%, 100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+/* District Showcase Cards (Distinct Identities) */
+.district-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(245, 245, 247, 0.12);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+}
+
+.district-card .district-bg {
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+}
+
+.district-card:hover {
+  transform: translateY(-6px);
+}
+
+.district-card:hover .district-bg {
+  transform: scale(1.07);
+}
+
+.district-malibu:hover {
+  border-color: rgba(255, 135, 72, 0.75);
+  box-shadow: 0 24px 50px -16px rgba(255, 62, 157, 0.42);
+}
+
+.district-docks:hover {
+  border-color: rgba(0, 217, 255, 0.75);
+  box-shadow: 0 24px 50px -16px rgba(0, 217, 255, 0.38);
+}
+
+.district-arena:hover {
+  border-color: rgba(138, 79, 255, 0.8);
+  box-shadow: 0 24px 50px -16px rgba(138, 79, 255, 0.48);
+}
+
+/* Light Sweep on District Hover */
+.district-light-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s ease;
+  pointer-events: none;
+}
+
+.district-card:hover .district-light-sweep {
+  transform: translateX(120%);
+}
+
+/* Ocean Drive Physical Billboard */
+.billboard-screen-perspective {
+  transform: perspective(1100px) rotateY(8deg) skewY(1.2deg);
+  transform-origin: center center;
+}
+
+.billboard-lamp-glow {
+  background: radial-gradient(ellipse at top, rgba(245, 212, 164, 0.28) 0%, transparent 70%);
+  animation: lampFlicker 6s infinite;
+}
+
+@keyframes lampFlicker {
+  0%, 94%, 96%, 100% { opacity: 1; }
+  95%, 97% { opacity: 0.68; }
+}
+
+/* Underground Heist Mission Cards */
+.mission-folder {
+  background: linear-gradient(160deg, rgba(25, 19, 41, 0.94) 0%, rgba(16, 21, 42, 0.96) 100%);
+  border: 1px solid rgba(255, 135, 72, 0.35);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.mission-folder:hover {
+  transform: translateY(-5px);
+  border-color: var(--vice-pink);
+  box-shadow: 0 20px 44px -14px rgba(255, 62, 157, 0.38);
+}
+
+/* VCPD Scanning Laser Animation */
+.vcpd-scanner-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #00D9FF 30%, #FF3E9D 70%, transparent 100%);
+  box-shadow: 0 0 16px rgba(0, 217, 255, 0.8);
+  animation: vcpdScan 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes vcpdScan {
+  0% { top: 6%; opacity: 0; }
+  10%, 90% { opacity: 0.9; }
+  50% { top: 92%; }
+  100% { top: 6%; opacity: 0; }
+}
+
+/* Community Street Payphone Stage */
+.payphone-stage {
+  transition: box-shadow 0.45s ease, border-color 0.45s ease;
+}
+
+.payphone-stage:hover {
+  border-color: rgba(255, 62, 157, 0.7);
+  box-shadow: 0 0 50px -12px rgba(255, 62, 157, 0.42), 0 0 35px -15px rgba(0, 217, 255, 0.35);
+}
+
+.payphone-stage:hover .payphone-img {
+  transform: scale(1.04);
+  filter: brightness(1.12) contrast(1.05);
+}
+
+.payphone-img {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+}
+
+.signal-ring {
+  animation: signalPulse 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@keyframes signalPulse {
+  0% { transform: scale(0.8); opacity: 0.75; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Environmental Traffic Light Streaks (Hero) */
+@keyframes trafficDriveLeft {
+  0% { transform: translateX(110%); opacity: 0; }
+  15%, 85% { opacity: 0.75; }
+  100% { transform: translateX(-120%); opacity: 0; }
+}
+
+.traffic-streak {
+  animation: trafficDriveLeft 9s linear infinite;
+}
+
+/* Scanline Texture */
+.scanlines {
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+  background-size: 100% 3px;
+  pointer-events: none;
+}
+
+/* Focus Accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
 }
 
 /* Custom Scrollbar */
@@ -170,12 +290,25 @@
   width: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #070210;
+  background: var(--midnight-navy);
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #ff2a85 0%, #7928ca 100%);
+  background: linear-gradient(180deg, var(--vice-pink) 0%, var(--electric-purple) 100%);
   border-radius: 5px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff2a85;
+  background: var(--vice-pink);
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  #vice-preloader {
+    display: none !important;
+  }
 }
