@@ -51,6 +51,9 @@ document.addEventListener("DOMContentLoaded", () => {
     initAtmosphericParticles();
     initMagneticButtons();
   }
+
+  // 5. Initialize Stronghold Crusader Fog-of-War Map
+  initFogOfWar();
 });
 
 function initHeroEntrance(reducedMotion) {
@@ -173,12 +176,335 @@ function initAtmosphericParticles() {
 }
 
 /* ==========================================================================
+   STRONGHOLD CRUSADER FOG OF WAR × VICE CITY MAP ENGINE
+   ========================================================================== */
+const FOG_STORAGE_KEY = "patogh_fog_v1";
+const GRID_COLS = 20;
+const GRID_ROWS = 12;
+let fogState = {
+  revealedAll: false,
+  points: [], // [{x: pct, y: pct, r: pct}]
+  discoveredIds: []
+};
+let fogCanvas, fogCtx, miniCanvas, miniCtx;
+
+function initFogOfWar() {
+  const stage = document.getElementById("fog-map-stage");
+  fogCanvas = document.getElementById("fog-canvas");
+  miniCanvas = document.getElementById("minimap-canvas");
+  if (!stage || !fogCanvas) return;
+
+  fogCtx = fogCanvas.getContext("2d");
+  miniCtx = miniCanvas ? miniCanvas.getContext("2d") : null;
+
+  // Load saved exploration or seed starting citadel (first server)
+  try {
+    const saved = localStorage.getItem(FOG_STORAGE_KEY);
+    if (saved) {
+      fogState = JSON.parse(saved);
+    }
+  } catch (e) {}
+
+  if (!Array.isArray(fogState.points) || fogState.points.length === 0) {
+    seedInitialFog();
+  }
+
+  const resizeCanvas = () => {
+    fogCanvas.width = stage.offsetWidth;
+    fogCanvas.height = stage.offsetHeight;
+    redrawFog();
+  };
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  syncAllBeaconUI();
+  updateExplorationStats();
+
+  const crosshair = document.getElementById("fog-crosshair");
+
+  const handlePointerExplore = (clientX, clientY) => {
+    if (fogState.revealedAll) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const xPct = Math.max(0, Math.min(100, (px / rect.width) * 100));
+    const yPct = Math.max(0, Math.min(100, (py / rect.height) * 100));
+
+    if (crosshair) {
+      crosshair.style.left = `${xPct}%`;
+      crosshair.style.top = `${yPct}%`;
+    }
+
+    // Only append point if moved far enough from last recorded point (keeps array lean)
+    const last = fogState.points[fogState.points.length - 1];
+    const dist = last ? Math.hypot(xPct - last.x, yPct - last.y) : 999;
+    if (dist >= 2.2) {
+      clearFogAtPercent(xPct, yPct, 11);
+      checkBeaconDiscovery(xPct, yPct);
+    }
+  };
+
+  let lastDrawTs = 0;
+  stage.addEventListener("mousemove", (e) => {
+    const now = performance.now();
+    if (now - lastDrawTs < 16) return;
+    lastDrawTs = now;
+    handlePointerExplore(e.clientX, e.clientY);
+  });
+
+  stage.addEventListener("touchstart", (e) => {
+    if (e.touches && e.touches[0]) {
+      handlePointerExplore(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  stage.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches[0]) {
+      handlePointerExplore(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+}
+
+function seedInitialFog() {
+  const first = cityServers[0] || { id: "mc-malibu", map_x: 84, map_y: 44 };
+  fogState = {
+    revealedAll: false,
+    points: [{ x: first.map_x || 84, y: first.map_y || 44, r: 19 }],
+    discoveredIds: [first.id]
+  };
+  saveFogState();
+}
+
+function saveFogState() {
+  try {
+    localStorage.setItem(FOG_STORAGE_KEY, JSON.stringify(fogState));
+  } catch (e) {}
+}
+
+function redrawFog() {
+  if (!fogCtx || !fogCanvas) return;
+  const w = fogCanvas.width;
+  const h = fogCanvas.height;
+
+  fogCtx.globalCompositeOperation = "source-over";
+  fogCtx.clearRect(0, 0, w, h);
+
+  if (fogState.revealedAll) {
+    updateMinimapFog();
+    return;
+  }
+
+  // Deep pitch-black Stronghold RTS Fog of War with subtle stormy clouds
+  fogCtx.fillStyle = "rgba(5, 7, 17, 0.94)";
+  fogCtx.fillRect(0, 0, w, h);
+
+  // Add subtle organic dark smoke patches inside the unexplored fog
+  for (let i = 0; i < 14; i++) {
+    const cx = ((i * 73) % 100) * (w / 100);
+    const cy = ((i * 41) % 100) * (h / 100);
+    const rad = Math.max(w, h) * 0.16;
+    const g = fogCtx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    g.addColorStop(0, "rgba(16, 21, 42, 0.35)");
+    g.addColorStop(1, "rgba(5, 7, 17, 0)");
+    fogCtx.fillStyle = g;
+    fogCtx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+  }
+
+  // Punch out cleared regions smoothly
+  fogCtx.globalCompositeOperation = "destination-out";
+  for (const pt of fogState.points) {
+    punchCircle(fogCtx, (pt.x / 100) * w, (pt.y / 100) * h, (pt.r / 100) * Math.max(w, h));
+  }
+
+  fogCtx.globalCompositeOperation = "source-over";
+  updateMinimapFog();
+}
+
+function punchCircle(ctx, cx, cy, r) {
+  const grad = ctx.createRadialGradient(cx, cy, r * 0.42, cx, cy, r);
+  grad.addColorStop(0, "rgba(0, 0, 0, 1)");
+  grad.addColorStop(0.7, "rgba(0, 0, 0, 0.85)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function clearFogAtPercent(xPct, yPct, rPct = 13) {
+  fogState.points.push({ x: xPct, y: yPct, r: rPct });
+  if (fogState.points.length > 350) {
+    // Keep starting beacon + recent points to stay lightweight
+    fogState.points = [fogState.points[0], ...fogState.points.slice(-300)];
+  }
+  if (fogCtx && fogCanvas && !fogState.revealedAll) {
+    const w = fogCanvas.width;
+    const h = fogCanvas.height;
+    fogCtx.globalCompositeOperation = "destination-out";
+    punchCircle(fogCtx, (xPct / 100) * w, (yPct / 100) * h, (rPct / 100) * Math.max(w, h));
+    fogCtx.globalCompositeOperation = "source-over";
+    updateMinimapFog();
+  }
+  updateExplorationStats();
+  saveFogState();
+}
+
+function checkBeaconDiscovery(xPct, yPct) {
+  document.querySelectorAll("[data-map-pin], [data-extra-pin]").forEach((el) => {
+    const bx = parseFloat(el.getAttribute("data-x"));
+    const by = parseFloat(el.getAttribute("data-y"));
+    const id = el.getAttribute("data-map-pin") || el.getAttribute("data-extra-pin");
+    if (isNaN(bx) || isNaN(by) || !id) return;
+
+    if (!fogState.discoveredIds.includes(id)) {
+      const d = Math.hypot(xPct - bx, yPct - by);
+      if (d <= 12.5) {
+        unlockBeacon(id, el);
+      }
+    }
+  });
+}
+
+function unlockBeacon(id, el) {
+  if (!fogState.discoveredIds.includes(id)) {
+    fogState.discoveredIds.push(id);
+    saveFogState();
+  }
+  if (el) {
+    const myst = el.querySelector(".pin-mystery");
+    const rev = el.querySelector(".pin-revealed");
+    if (myst) myst.classList.add("hidden");
+    if (rev) rev.classList.remove("hidden");
+  }
+  const srv = cityServers.find((s) => s.id === id);
+  if (srv) {
+    showToast(`منطقه جدید کشف شد: ${srv.venue_name}!`, "🗺️");
+  } else if (id === "billboard") {
+    showToast("بیلبورد راهنمای اتوبان Ocean Drive کشف شد!", "🪧");
+  } else if (id === "heist") {
+    showToast("مرکز قراردادهای مسابقه کشف شد!", "💼");
+  }
+}
+
+function syncAllBeaconUI() {
+  document.querySelectorAll("[data-map-pin], [data-extra-pin]").forEach((el) => {
+    const id = el.getAttribute("data-map-pin") || el.getAttribute("data-extra-pin");
+    const unlocked = fogState.revealedAll || fogState.discoveredIds.includes(id);
+    const myst = el.querySelector(".pin-mystery");
+    const rev = el.querySelector(".pin-revealed");
+    if (myst) myst.classList.toggle("hidden", unlocked);
+    if (rev) rev.classList.toggle("hidden", !unlocked);
+  });
+}
+
+function updateExplorationStats() {
+  let pct = 100;
+  if (!fogState.revealedAll) {
+    let hit = 0;
+    const total = GRID_COLS * GRID_ROWS;
+    for (let r = 0; r < GRID_ROWS; r++) {
+      const cy = ((r + 0.5) / GRID_ROWS) * 100;
+      for (let c = 0; c < GRID_COLS; c++) {
+        const cx = ((c + 0.5) / GRID_COLS) * 100;
+        for (const pt of fogState.points) {
+          if (Math.hypot(cx - pt.x, cy - pt.y) <= pt.r * 0.9) {
+            hit++;
+            break;
+          }
+        }
+      }
+    }
+    pct = Math.min(100, Math.max(12, Math.round((hit / total) * 100)));
+  }
+
+  const label = document.getElementById("explored-percent-label");
+  const bar = document.getElementById("explored-progress-bar");
+  if (label) label.innerText = `${pct}%`;
+  if (bar) bar.style.width = `${pct}%`;
+}
+
+function updateMinimapFog() {
+  if (!miniCtx || !miniCanvas) return;
+  const w = miniCanvas.width;
+  const h = miniCanvas.height;
+
+  miniCtx.globalCompositeOperation = "source-over";
+  miniCtx.clearRect(0, 0, w, h);
+
+  if (!fogState.revealedAll) {
+    miniCtx.fillStyle = "rgba(5, 7, 17, 0.92)";
+    miniCtx.fillRect(0, 0, w, h);
+
+    miniCtx.globalCompositeOperation = "destination-out";
+    for (const pt of fogState.points) {
+      punchCircle(miniCtx, (pt.x / 100) * w, (pt.y / 100) * h, (pt.r / 100) * Math.max(w, h));
+    }
+    miniCtx.globalCompositeOperation = "source-over";
+  }
+
+  // Draw pulsing active location dot on minimap
+  if (activeServer) {
+    const ax = ((activeServer.map_x || 50) / 100) * w;
+    const ay = ((activeServer.map_y || 50) / 100) * h;
+    miniCtx.fillStyle = "#00D9FF";
+    miniCtx.beginPath();
+    miniCtx.arc(ax, ay, 3.2, 0, Math.PI * 2);
+    miniCtx.fill();
+  }
+}
+
+function revealFullMap() {
+  fogState.revealedAll = true;
+  document.querySelectorAll("[data-map-pin], [data-extra-pin]").forEach((el) => {
+    const id = el.getAttribute("data-map-pin") || el.getAttribute("data-extra-pin");
+    if (id && !fogState.discoveredIds.includes(id)) fogState.discoveredIds.push(id);
+  });
+  saveFogState();
+  redrawFog();
+  syncAllBeaconUI();
+  updateExplorationStats();
+  showToast("تمام نقشه پاتوق سیتی روشن شد!", "💡");
+}
+
+function resetFogOfWar() {
+  localStorage.removeItem(FOG_STORAGE_KEY);
+  seedInitialFog();
+  redrawFog();
+  syncAllBeaconUI();
+  updateExplorationStats();
+  if (cityServers[0]) selectMapLocation(cityServers[0].id, false);
+  showToast("مه جنگ دوباره روی نقشه فعال شد!", "🌫️");
+}
+
+function jumpToLandmark(sectionId, xPct, yPct) {
+  const extraId = sectionId === "events" ? "heist" : sectionId;
+  clearFogAtPercent(xPct, yPct, 16);
+  const el = document.querySelector(`[data-extra-pin="${extraId}"]`);
+  unlockBeacon(extraId, el);
+  const target = document.getElementById(sectionId);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+/* ==========================================================================
    INTERACTIVE CITY MAP CONTROLS
    ========================================================================== */
-function selectMapLocation(serverId) {
+function selectMapLocation(serverId, revealSpot = false) {
   const srv = cityServers.find((s) => s.id === serverId);
   if (!srv) return;
   activeServer = srv;
+
+  if (revealSpot && !fogState.revealedAll) {
+    clearFogAtPercent(srv.map_x || 50, srv.map_y || 50, 17);
+    const pinEl = document.querySelector(`[data-map-pin="${serverId}"]`);
+    if (!fogState.discoveredIds.includes(serverId)) {
+      unlockBeacon(serverId, pinEl);
+    }
+  }
+  updateMinimapFog();
 
   // Update active pin styles
   document.querySelectorAll("[data-map-pin]").forEach((el) => {
@@ -188,10 +514,10 @@ function selectMapLocation(serverId) {
   // Update tab styles
   document.querySelectorAll("[data-map-tab]").forEach((el) => {
     const isSel = el.getAttribute("data-map-tab") === serverId;
-    el.className = `map-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+    el.className = `map-tab-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
       isSel
         ? "bg-[#FF3E9D]/20 border-[#FF3E9D] text-white"
-        : "bg-[#10152A] border-white/15 text-[#9297A8] hover:text-white"
+        : "bg-[#080B18] border-white/15 text-[#9297A8] hover:text-white"
     }`;
   });
 

@@ -256,113 +256,213 @@
   </section>
 
   <!-- =====================================================================
-       SECTION 2: CITY MAP — EXPLORE THE CITY (Interactive Open-World Map)
+       SECTION 2: CITY MAP — STRONGHOLD FOG OF WAR × VICE CITY
        ===================================================================== -->
-  <section id="city-map" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+  <section id="city-map" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div>
-        <span class="font-hud text-xs text-[#00D9FF] tracking-[0.25em] uppercase block mb-1">OPEN-WORLD TACTICAL MAP</span>
+        <span class="font-hud text-xs text-[#00D9FF] tracking-[0.25em] uppercase block mb-1">STRONGHOLD FOG OF WAR × VICE CITY</span>
         <h2 class="text-3xl sm:text-5xl font-black text-[#F5F5F7]">
-          نقشه تعاملی <span class="text-[#FF3E9D]">پاتوق سیتی</span>
+          نقشه اکتشافی <span class="text-[#FF3E9D]">پاتوق سیتی</span>
         </h2>
-        <p class="text-sm text-[#9297A8] mt-2 max-w-xl">
-          روی نشانگرهای شهر کلیک کنید تا اطلاعات کامل منطقه، تعداد بازیکنان، پینگ و آی‌پی اتصال را مشاهده کنید.
+        <p class="text-sm text-[#9297A8] mt-2 max-w-2xl">
+          مانند نقشه جنگ‌های صلیبی، شهر در تاریکی است! نشانگر موس (یا انگشت خود) را روی نقاط مرموز <strong class="text-[#00D9FF]">?</strong> حرکت دهید تا مه سیاه کنار برود و سرورها و بیلبوردهای پنهان باز شوند.
         </p>
       </div>
 
-      <!-- Quick District Tabs (Ideal for fast switching & Mobile) -->
-      <div class="flex flex-wrap gap-2">
-        {% for server in servers %}
-        <button onclick="selectMapLocation('{{ server.id }}')" data-map-tab="{{ server.id }}"
-                class="map-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition {% if loop.first %}bg-[#FF3E9D]/20 border-[#FF3E9D] text-white{% else %}bg-[#10152A] border-white/15 text-[#9297A8] hover:text-white{% endif %}">
-          {{ server.game_icon }} {{ server.venue_name }}
+      <!-- Fog Control Buttons + Quick District Tabs -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="reveal-map-btn" onclick="revealFullMap()"
+                class="px-3.5 py-2 rounded-xl bg-[#00D9FF]/15 hover:bg-[#00D9FF]/30 border border-[#00D9FF]/60 text-[#00D9FF] font-hud text-[11px] font-bold transition flex items-center gap-1.5">
+          <span>💡</span>
+          <span>REVEAL MAP</span>
         </button>
-        {% endfor %}
+        <button id="reset-fog-btn" onclick="resetFogOfWar()"
+                class="px-3 py-2 rounded-xl bg-[#10152A] hover:bg-white/10 border border-white/15 text-[#9297A8] hover:text-white font-hud text-[11px] transition">
+          RESET FOG
+        </button>
       </div>
     </div>
 
-    <!-- Map + Location Info Panel Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <!-- Main Fog of War Map + Location Info Card + Stronghold Bottom Tactical Bar -->
+    <div class="rounded-3xl overflow-hidden border border-[#00D9FF]/40 bg-[#050711] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95)]">
       
-      <!-- Interactive Map Canvas (8 cols) -->
-      <div class="lg:col-span-8 relative rounded-3xl overflow-hidden border border-[#00D9FF]/35 bg-[#080B18] shadow-2xl min-h-[300px] sm:min-h-[440px]">
-        <img src="/static/images/vice-city-map.jpg" alt="نقشه تعاملی شهر پاتوق سیتی" loading="lazy"
-             class="w-full h-full object-cover block">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#080B18]/75 via-transparent to-[#080B18]/30 pointer-events-none"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <!-- Interactive Fog-of-War Map Stage (8 cols) -->
+        <div id="fog-map-stage" class="lg:col-span-8 relative overflow-hidden bg-[#050711] min-h-[340px] sm:min-h-[480px] select-none cursor-crosshair">
+          <img src="/static/images/vice-city-map.jpg" alt="نقشه اکتشافی پاتوق سیتی" loading="lazy"
+               class="w-full h-full object-cover block pointer-events-none">
+          
+          <!-- Ambient Grid Overlay -->
+          <div class="absolute inset-0 bg-gradient-to-t from-[#080B18]/65 via-transparent to-[#080B18]/25 pointer-events-none"></div>
 
-        <!-- Map HUD Coordinates Overlay -->
-        <div class="absolute top-4 right-4 bg-[#080B18]/85 backdrop-blur-md border border-[#00D9FF]/40 px-3 py-1.5 rounded-lg font-hud text-[10px] text-[#00D9FF] pointer-events-none">
-          GRID: LEONIDA-06 • FREE ROAM
-        </div>
+          <!-- Fog of War Canvas Layer (Clears as user explores) -->
+          <canvas id="fog-canvas" class="absolute inset-0 w-full h-full z-10 pointer-events-none"></canvas>
 
-        <!-- Interactive Pulsing Location Markers -->
-        {% for server in servers %}
-        <button onclick="selectMapLocation('{{ server.id }}')" data-map-pin="{{ server.id }}"
-                style="left: {{ server.map_x }}%; top: {{ server.map_y }}%;"
-                aria-label="انتخاب {{ server.venue_name }}"
-                class="map-pin-btn absolute group cursor-pointer focus:outline-none {% if loop.first %}is-active{% endif %}">
-          <span class="map-pin-ring absolute inset-0 rounded-full bg-[#00D9FF]/60"></span>
-          <div class="relative flex items-center gap-2 bg-[#080B18]/90 border-2 {% if loop.index == 1 %}border-[#FF3E9D]{% elif loop.index == 2 %}border-[#00D9FF]{% else %}border-[#8A4FFF]{% endif %} px-2.5 py-1.5 rounded-full shadow-xl backdrop-blur-md">
-            <span class="text-sm">{{ server.game_icon }}</span>
-            <span class="font-hud text-[10px] font-bold text-white whitespace-nowrap hidden sm:inline">{{ server.venue_name }}</span>
-          </div>
-        </button>
-        {% endfor %}
-      </div>
-
-      <!-- Animated Location Information Panel (4 cols) -->
-      <div id="map-info-panel" class="lg:col-span-4 bg-[#10152A]/90 backdrop-blur-xl border border-[#FF3E9D]/35 rounded-3xl overflow-hidden flex flex-col justify-between shadow-2xl transition-all duration-300">
-        {% set first_srv = servers[0] %}
-        <div>
-          <div class="relative h-44 overflow-hidden">
-            <img id="panel-image" src="{{ first_srv.image }}" alt="{{ first_srv.venue_name }}" class="w-full h-full object-cover transition duration-500">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#10152A] via-[#10152A]/40 to-transparent"></div>
-            <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-[#080B18]/85 px-2.5 py-1 rounded-full border border-emerald-400/50 text-[10px] font-hud text-emerald-300">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-              <span id="panel-status">{{ first_srv.status|upper }}</span>
-            </div>
-            <div class="absolute bottom-3 right-4">
-              <span id="panel-zone" class="text-[10px] font-space text-[#F5D4A4] uppercase tracking-wider block">{{ first_srv.city_zone }}</span>
-              <h3 id="panel-venue" class="font-display-en text-2xl tracking-wider text-white">{{ first_srv.venue_name }}</h3>
-            </div>
+          <!-- Searchlight Crosshair Cursor -->
+          <div id="fog-crosshair" aria-hidden="true">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#00D9FF" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.8"/>
+              <circle cx="50" cy="50" r="14" fill="none" stroke="#FF3E9D" stroke-width="1.5" opacity="0.9"/>
+              <line x1="50" y1="2" x2="50" y2="20" stroke="#00D9FF" stroke-width="1.5"/>
+              <line x1="50" y1="80" x2="50" y2="98" stroke="#00D9FF" stroke-width="1.5"/>
+              <line x1="2" y1="50" x2="20" y2="50" stroke="#00D9FF" stroke-width="1.5"/>
+              <line x1="80" y1="50" x2="98" y2="50" stroke="#00D9FF" stroke-width="1.5"/>
+            </svg>
           </div>
 
-          <div class="p-5 space-y-4">
-            <div>
-              <div class="flex items-center gap-2 text-xs text-[#00D9FF] font-semibold mb-1">
-                <span id="panel-icon">{{ first_srv.game_icon }}</span>
-                <span id="panel-game">{{ first_srv.game }}</span>
-              </div>
-              <h4 id="panel-name" class="text-base font-bold text-[#F5F5F7]">{{ first_srv.name }}</h4>
-              <p id="panel-desc" class="text-xs text-[#9297A8] leading-relaxed mt-2">{{ first_srv.description }}</p>
+          <!-- Map HUD Coordinates Overlay -->
+          <div class="absolute top-4 right-4 z-30 bg-[#080B18]/85 backdrop-blur-md border border-[#00D9FF]/45 px-3 py-1.5 rounded-lg font-hud text-[10px] text-[#00D9FF] pointer-events-none">
+            FOG OF WAR ACTIVE • MOVE TO SCOUT
+          </div>
+
+          <!-- Server Location Beacons (Sit above Fog Canvas as '?' when undiscovered, reveal on hover/click!) -->
+          {% for server in servers %}
+          <button onclick="selectMapLocation('{{ server.id }}', true)" data-map-pin="{{ server.id }}"
+                  data-x="{{ server.map_x }}" data-y="{{ server.map_y }}"
+                  style="left: {{ server.map_x }}%; top: {{ server.map_y }}%;"
+                  aria-label="کشف و انتخاب {{ server.venue_name }}"
+                  class="map-pin-btn absolute z-20 group cursor-pointer focus:outline-none {% if loop.first %}is-active is-discovered{% endif %}">
+            
+            <!-- Undiscovered '?' Beacon (Shown inside black fog) -->
+            <div class="pin-mystery {% if loop.first %}hidden{% endif %} relative">
+              <div class="fog-mystery-ring-outer"></div>
+              <div class="fog-mystery-beacon">?</div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div class="bg-[#080B18]/80 border border-white/10 rounded-xl p-3">
-                <span class="text-[10px] text-[#9297A8] block">بازیکنان</span>
-                <strong id="panel-players" class="font-hud text-sm text-[#FF3E9D]">{{ first_srv.players }} / {{ first_srv.max_players }}</strong>
-              </div>
-              <div class="bg-[#080B18]/80 border border-white/10 rounded-xl p-3">
-                <span class="text-[10px] text-[#9297A8] block">پینگ شبکه</span>
-                <strong id="panel-ping" class="font-hud text-sm text-[#00D9FF]">{{ first_srv.ping }}</strong>
+            <!-- Discovered Neon Landmark Badge -->
+            <div class="pin-revealed {% if not loop.first %}hidden{% endif %} relative">
+              <span class="map-pin-ring absolute inset-0 rounded-full bg-[#00D9FF]/60"></span>
+              <div class="relative flex items-center gap-2 bg-[#080B18]/95 border-2 {% if loop.index == 1 %}border-[#FF3E9D]{% elif loop.index == 2 %}border-[#00D9FF]{% else %}border-[#8A4FFF]{% endif %} px-2.5 py-1.5 rounded-full shadow-xl backdrop-blur-md">
+                <span class="text-sm">{{ server.game_icon }}</span>
+                <span class="font-hud text-[10px] font-bold text-white whitespace-nowrap hidden sm:inline">{{ server.venue_name }}</span>
               </div>
             </div>
-          </div>
-        </div>
+          </button>
+          {% endfor %}
 
-        <div class="p-5 pt-0 space-y-2.5">
-          <div class="bg-[#080B18] border border-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-            <code id="panel-ip" dir="ltr" class="font-hud text-xs text-[#00D9FF] truncate">{{ first_srv.ip }}{% if first_srv.port != '25565' %}:{{ first_srv.port }}{% endif %}</code>
-            <button id="panel-copy-btn" onclick="copyCurrentPanelIP()" class="px-3 py-1.5 rounded-lg bg-[#00D9FF] hover:brightness-110 text-[#080B18] font-bold text-[11px] transition shrink-0">
-              کپی IP
-            </button>
-          </div>
-          <button onclick="joinFromPanel()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF3E9D] to-[#8A4FFF] hover:brightness-110 text-white font-bold text-xs transition shadow-lg">
-            اتصال به این منطقه (Join Server) ⚡
+          <!-- Extra Landmark Beacon: Ocean Drive Billboard -->
+          <button onclick="jumpToLandmark('billboard', 64, 66)" data-extra-pin="billboard"
+                  data-x="64" data-y="66" style="left: 64%; top: 66%;"
+                  aria-label="کشف بیلبورد اتوبان Ocean Drive"
+                  class="map-pin-btn absolute z-20 cursor-pointer focus:outline-none">
+            <div class="pin-mystery relative">
+              <div class="fog-mystery-ring-outer"></div>
+              <div class="fog-mystery-beacon" style="border-color: #FF8748; color: #FF8748;">?</div>
+            </div>
+            <div class="pin-revealed hidden relative">
+              <div class="flex items-center gap-1.5 bg-[#080B18]/95 border-2 border-[#FF8748] px-2.5 py-1 rounded-full shadow-xl">
+                <span class="text-xs">🪧</span>
+                <span class="font-hud text-[10px] font-bold text-[#F5D4A4] whitespace-nowrap hidden sm:inline">BILLBOARD GUIDE</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Extra Landmark Beacon: Heist Contracts HQ -->
+          <button onclick="jumpToLandmark('events', 32, 34)" data-extra-pin="heist"
+                  data-x="32" data-y="34" style="left: 32%; top: 34%;"
+                  aria-label="کشف مرکز قراردادهای مسابقه"
+                  class="map-pin-btn absolute z-20 cursor-pointer focus:outline-none">
+            <div class="pin-mystery relative">
+              <div class="fog-mystery-ring-outer"></div>
+              <div class="fog-mystery-beacon" style="border-color: #FF3E9D; color: #FF3E9D;">?</div>
+            </div>
+            <div class="pin-revealed hidden relative">
+              <div class="flex items-center gap-1.5 bg-[#080B18]/95 border-2 border-[#FF3E9D] px-2.5 py-1 rounded-full shadow-xl">
+                <span class="text-xs">💼</span>
+                <span class="font-hud text-[10px] font-bold text-[#FF3E9D] whitespace-nowrap hidden sm:inline">HEIST CONTRACTS</span>
+              </div>
+            </div>
           </button>
         </div>
+
+        <!-- Animated Location Information Panel (4 cols) -->
+        <div id="map-info-panel" class="lg:col-span-4 bg-[#10152A]/95 backdrop-blur-xl border-t lg:border-t-0 lg:border-r border-[#FF3E9D]/30 flex flex-col justify-between transition-all duration-300">
+          {% set first_srv = servers[0] %}
+          <div>
+            <div class="relative h-44 overflow-hidden">
+              <img id="panel-image" src="{{ first_srv.image }}" alt="{{ first_srv.venue_name }}" class="w-full h-full object-cover transition duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#10152A] via-[#10152A]/40 to-transparent"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-[#080B18]/85 px-2.5 py-1 rounded-full border border-emerald-400/50 text-[10px] font-hud text-emerald-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="panel-status">{{ first_srv.status|upper }}</span>
+              </div>
+              <div class="absolute bottom-3 right-4">
+                <span id="panel-zone" class="text-[10px] font-space text-[#F5D4A4] uppercase tracking-wider block">{{ first_srv.city_zone }}</span>
+                <h3 id="panel-venue" class="font-display-en text-2xl tracking-wider text-white">{{ first_srv.venue_name }}</h3>
+              </div>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <div>
+                <div class="flex items-center gap-2 text-xs text-[#00D9FF] font-semibold mb-1">
+                  <span id="panel-icon">{{ first_srv.game_icon }}</span>
+                  <span id="panel-game">{{ first_srv.game }}</span>
+                </div>
+                <h4 id="panel-name" class="text-base font-bold text-[#F5F5F7]">{{ first_srv.name }}</h4>
+                <p id="panel-desc" class="text-xs text-[#9297A8] leading-relaxed mt-2">{{ first_srv.description }}</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-[#080B18]/80 border border-white/10 rounded-xl p-3">
+                  <span class="text-[10px] text-[#9297A8] block">بازیکنان</span>
+                  <strong id="panel-players" class="font-hud text-sm text-[#FF3E9D]">{{ first_srv.players }} / {{ first_srv.max_players }}</strong>
+                </div>
+                <div class="bg-[#080B18]/80 border border-white/10 rounded-xl p-3">
+                  <span class="text-[10px] text-[#9297A8] block">پینگ شبکه</span>
+                  <strong id="panel-ping" class="font-hud text-sm text-[#00D9FF]">{{ first_srv.ping }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 pt-0 space-y-2.5">
+            <div class="bg-[#080B18] border border-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <code id="panel-ip" dir="ltr" class="font-hud text-xs text-[#00D9FF] truncate">{{ first_srv.ip }}{% if first_srv.port != '25565' %}:{{ first_srv.port }}{% endif %}</code>
+              <button id="panel-copy-btn" onclick="copyCurrentPanelIP()" class="px-3 py-1.5 rounded-lg bg-[#00D9FF] hover:brightness-110 text-[#080B18] font-bold text-[11px] transition shrink-0">
+                کپی IP
+              </button>
+            </div>
+            <button onclick="joinFromPanel()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF3E9D] to-[#8A4FFF] hover:brightness-110 text-white font-bold text-xs transition shadow-lg">
+              اتصال به این منطقه (Join Server) ⚡
+            </button>
+          </div>
+        </div>
       </div>
 
+      <!-- STRONGHOLD CRUSADER STYLE BOTTOM TACTICAL COMMAND HUD BAR -->
+      <div class="stronghold-hud-bar px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <!-- Left: Live Interactive Mini-Map Mirror + Discovery Meter -->
+        <div class="flex items-center gap-4 w-full md:w-auto">
+          <div class="relative w-24 h-16 rounded-xl overflow-hidden border border-[#00D9FF]/60 bg-[#050711] shrink-0 shadow-inner">
+            <img src="/static/images/vice-city-map.jpg" alt="مینی‌مپ" class="w-full h-full object-cover opacity-80">
+            <canvas id="minimap-canvas" width="96" height="64" class="absolute inset-0 w-full h-full"></canvas>
+          </div>
+
+          <div class="flex-1 min-w-[180px]">
+            <div class="flex items-center justify-between text-[11px] font-hud mb-1">
+              <span class="text-[#9297A8]">MAP EXPLORED:</span>
+              <strong id="explored-percent-label" class="text-[#00D9FF]">18%</strong>
+            </div>
+            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+              <div id="explored-progress-bar" class="h-full bg-gradient-to-r from-[#FF3E9D] via-[#FF8748] to-[#00D9FF] transition-all duration-300" style="width: 18%;"></div>
+            </div>
+            <div class="text-[10px] text-[#9297A8] mt-1">موس را روی بخش‌های تاریک بکشید تا شهر کشف شود</div>
+          </div>
+        </div>
+
+        <!-- Center/Right: Stronghold Quick District Tabs -->
+        <div class="flex flex-wrap items-center justify-center md:justify-end gap-2 w-full md:w-auto">
+          {% for server in servers %}
+          <button onclick="selectMapLocation('{{ server.id }}', true)" data-map-tab="{{ server.id }}"
+                  class="map-tab-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition {% if loop.first %}bg-[#FF3E9D]/20 border-[#FF3E9D] text-white{% else %}bg-[#080B18] border-white/15 text-[#9297A8] hover:text-white{% endif %}">
+            {{ server.game_icon }} {{ server.venue_name }}
+          </button>
+          {% endfor %}
+        </div>
+
+      </div>
     </div>
   </section>
 
