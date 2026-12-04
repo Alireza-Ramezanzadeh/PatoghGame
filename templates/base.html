@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}پاتوق گیم | سرورهای بازی و تورنمنت‌های آنلاین{% endblock %}</title>
+  <meta name="description" content="پاتوق گیم — پلتفرم سرورهای اختصاصی بازی، رقابت‌های آنلاین و کامیونیتی گیمرها برای کانتر استرایک ۲، ماینکرفت و جنرالز زیرو آور.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/custom.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pg: {
+              bg: '#121212',
+              surface: '#1E1E20',
+              surface2: '#252527',
+              elevated: '#2B2C30',
+              hover: '#303136',
+              blue: '#3264F5',
+              blueHover: '#4675FF',
+              text: '#EEEEF0',
+              muted: '#A0A0A5',
+              dim: '#717178',
+              border: '#2A2A2D',
+              green: '#36C976',
+              amber: '#E5AE54',
+              red: '#EF5350'
+            }
+          },
+          fontFamily: {
+            sans: ['YekanBakh', 'Yekan Bakh', 'Vazirmatn', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#121212] text-[#EEEEF0] min-h-screen flex flex-col selection:bg-[#3264F5] selection:text-white">
+
+  <!-- Top Floating Navigation Bar -->
+  <div class="pt-4 sm:pt-6 pb-4">
+    <div class="pg-shell">
+      <header class="pg-nav px-4 sm:px-6 flex items-center justify-between gap-4">
+        <!-- Brand + Primary Navigation Links (RTL Start) -->
+        <div class="flex items-center gap-6 lg:gap-8">
+          <a href="/" class="flex items-center gap-2.5 shrink-0 group" aria-label="Patogh Game Home">
+            <span class="w-8 h-8 rounded-lg bg-[#252527] border border-[#2A2A2D] flex items-center justify-center group-hover:border-[#3264F5]/60 transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="4" cy="4" r="1.8" fill="#EEEEF0"/>
+                <circle cx="11.5" cy="4" r="1.8" fill="#3264F5"/>
+                <circle cx="4" cy="11.5" r="1.8" fill="#A0A0A5"/>
+                <circle cx="11.5" cy="11.5" r="1.8" fill="#EEEEF0"/>
+              </svg>
+            </span>
+            <span class="text-[15px] sm:text-base font-bold tracking-tight text-[#EEEEF0]">پاتوق گیم</span>
+          </a>
+
+          <nav class="hidden lg:flex items-center gap-6" aria-label="منوی اصلی">
+            <a href="/" class="pg-nav-link {% if active_nav == 'home' %}is-active{% endif %}">صفحه اصلی</a>
+            <a href="/servers" class="pg-nav-link {% if active_nav == 'servers' %}is-active{% endif %}">سرورهای بازی</a>
+            <a href="/events" class="pg-nav-link {% if active_nav == 'events' %}is-active{% endif %}">رویدادها</a>
+            <a href="/#communities" class="pg-nav-link {% if active_nav == 'communities' %}is-active{% endif %}">کامیونیتی</a>
+            <a href="/#leaderboard" class="pg-nav-link">رده‌بندی</a>
+            <a href="/games/cs2" class="pg-nav-link">کانتر ۲</a>
+            <a href="/games/minecraft" class="pg-nav-link">ماینکرفت</a>
+            <a href="/games/generals" class="pg-nav-link">جنرالز</a>
+          </nav>
+        </div>
+
+        <!-- Utility Controls (RTL End) -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Search Trigger -->
+          <button type="button" onclick="openQuickSearch()" aria-label="جستجوی سرور یا بازی" class="pg-icon-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/>
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+            </svg>
+          </button>
+
+          <!-- Live Online Status Pill -->
+          <button type="button" onclick="refreshServers()" title="به‌روزرسانی وضعیت زنده سرورها"
+                  class="hidden sm:inline-flex items-center gap-2 h-10 px-3.5 rounded-xl bg-[#252527] hover:bg-[#303136] border border-[#2A2A2D] text-xs font-medium text-[#A0A0A5] transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-[#36C976]"></span>
+            <span>آنلاین:</span>
+            <strong id="nav-players-count" class="text-[#EEEEF0] ltr-num">{{ total_players }}</strong>
+          </button>
+
+          <!-- Discord Shortcut -->
+          <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" aria-label="دیسکورد پاتوق گیم" class="hidden md:inline-flex pg-icon-btn relative" title="کامیونیتی دیسکورد">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+            </svg>
+          </a>
+
+          <!-- Broadcast Bell -->
+          <button type="button" onclick="toggleBroadcastBar()" aria-label="اعلان‌های سیستم" class="pg-icon-btn relative" title="اطلاعیه پلتفرم">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            {% if broadcast %}<span class="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-[#3264F5]"></span>{% endif %}
+          </button>
+
+          <!-- Admin / Account Link -->
+          <a href="/admin" class="hidden sm:flex items-center gap-2.5 pr-1 pl-3 h-10 rounded-xl bg-[#252527] hover:bg-[#303136] border border-[#2A2A2D] transition">
+            <img src="/static/images/avatar-1.jpg" alt="مدیریت پاتوق" class="w-7 h-7 rounded-lg object-cover">
+            <div class="leading-tight text-right">
+              <span class="block text-[12px] font-semibold text-[#EEEEF0]">پنل مدیریت</span>
+              <span class="block text-[10px] text-[#717178] ltr-code">@admin</span>
+            </div>
+          </a>
+
+          <!-- Mobile Drawer Trigger -->
+          <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="منو" aria-expanded="false" class="lg:hidden pg-icon-btn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Collapsible Broadcast Strip (Non-intrusive, toggled or subtle) -->
+      {% if broadcast %}
+      <div id="broadcast-strip" class="mt-3 px-4 py-2.5 rounded-2xl bg-[#1E1E20] border border-[#2A2A2D] flex items-center justify-between gap-3 text-xs text-[#A0A0A5]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[#3264F5] shrink-0"></span>
+          <p class="truncate text-[#EEEEF0]/90">{{ broadcast }}</p>
+        </div>
+        <a href="/events" class="text-[#3264F5] hover:text-[#4675FF] font-semibold shrink-0">مشاهده رویدادها ←</a>
+      </div>
+      {% endif %}
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-drawer" class="hidden lg:hidden mt-3 pg-card p-4 space-y-2">
+        <a href="/" class="block px-3 py-2.5 rounded-xl text-sm font-medium {% if active_nav == 'home' %}bg-[#3264F5]/15 text-white{% else %}text-[#A0A0A5] hover:bg-[#252527]{% endif %}">صفحه اصلی</a>
+        <a href="/servers" class="block px-3 py-2.5 rounded-xl text-sm font-medium {% if active_nav == 'servers' %}bg-[#3264F5]/15 text-white{% else %}text-[#A0A0A5] hover:bg-[#252527]{% endif %}">سرورهای بازی</a>
+        <a href="/events" class="block px-3 py-2.5 rounded-xl text-sm font-medium {% if active_nav == 'events' %}bg-[#3264F5]/15 text-white{% else %}text-[#A0A0A5] hover:bg-[#252527]{% endif %}">رویدادها و مسابقات</a>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#2A2A2D]">
+          <a href="/games/cs2" class="text-center py-2 rounded-xl bg-[#252527] text-xs text-[#EEEEF0]">کانتر ۲</a>
+          <a href="/games/minecraft" class="text-center py-2 rounded-xl bg-[#252527] text-xs text-[#EEEEF0]">ماینکرفت</a>
+          <a href="/games/generals" class="text-center py-2 rounded-xl bg-[#252527] text-xs text-[#EEEEF0]">جنرالز</a>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <a href="/admin" class="text-center py-2.5 rounded-xl bg-[#252527] border border-[#2A2A2D] text-xs font-semibold text-[#EEEEF0]">پنل مدیریت</a>
+          <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" class="text-center py-2.5 rounded-xl bg-[#3264F5] text-xs font-semibold text-white">دیسکورد پاتوق</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Viewport -->
+  <main class="flex-1 pb-12">
+    <div class="pg-shell">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- Minimal Dark Footer -->
+  <footer class="border-t border-[#2A2A2D] bg-[#161618] py-6">
+    <div class="pg-shell flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#717178]">
+      <div class="flex items-center gap-3">
+        <span class="font-semibold text-[#EEEEF0]">پاتوق گیم — Patogh Game</span>
+        <span>•</span>
+        <span>سرورهای عمومی رایگان کانتر استرایک ۲، ماینکرفت و جنرالز زیرو آور</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="/servers" class="hover:text-[#EEEEF0] transition">سرورها</a>
+        <a href="/events" class="hover:text-[#EEEEF0] transition">رویدادها</a>
+        <a href="/admin" class="hover:text-[#EEEEF0] transition">مدیریت</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Quick Search Overlay -->
+  <div id="search-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-24 px-4" onclick="if(event.target===this) closeQuickSearch()">
+    <div class="pg-card w-full max-w-xl p-5 shadow-2xl">
+      <div class="flex items-center gap-3 pb-3 border-b border-[#2A2A2D]">
+        <svg class="w-4 h-4 text-[#717178]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="text" id="global-search-input" oninput="filterGlobalSearch(this.value)" placeholder="جستجو در سرورها و بازی‌ها (کانتر، ماینکرفت، جنرالز)..."
+               class="flex-1 bg-transparent text-sm text-[#EEEEF0] placeholder-[#717178] focus:outline-none">
+        <button type="button" onclick="closeQuickSearch()" class="text-xs text-[#717178] hover:text-white px-2 py-1 rounded bg-[#252527]">ESC</button>
+      </div>
+      <div id="global-search-results" class="mt-3 space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Shared Quick Connect Guide Modal -->
+  <div id="connect-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeConnectModal()">
+    <div class="pg-card w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-[11px] font-semibold text-[#3264F5]">اتصال سریع به سرور</span>
+          <h3 id="conn-server-name" class="text-base font-bold text-[#EEEEF0] mt-0.5">سرور بازی</h3>
+        </div>
+        <button type="button" onclick="closeConnectModal()" class="pg-icon-btn w-8 h-8">✕</button>
+      </div>
+      <div class="pg-surface-2 p-3.5 mb-4 flex items-center justify-between gap-3">
+        <code id="conn-server-ip" class="text-sm font-semibold text-[#EEEEF0] ltr-code">play.patoghgame.ir</code>
+        <button type="button" onclick="copyConnectModalIP()" class="pg-btn-primary px-3.5 py-1.5 text-xs">کپی آدرس</button>
+      </div>
+      <ol class="space-y-2.5 text-xs text-[#A0A0A5] mb-5">
+        <li class="flex gap-2"><span class="text-[#3264F5] font-bold ltr-num">01</span><span>آدرس سرور را با دکمه بالا کپی کنید.</span></li>
+        <li class="flex gap-2"><span class="text-[#3264F5] font-bold ltr-num">02</span><span>بازی خود را اجرا کرده و در بخش Multiplayer یا کنسول وارد شوید.</span></li>
+        <li class="flex gap-2"><span class="text-[#3264F5] font-bold ltr-num">03</span><span>آدرس را وارد کرده و مستقیم به سرور پاتوق گیم متصل شوید.</span></li>
+      </ol>
+      <div class="flex items-center justify-between text-xs text-[#717178] pt-3 border-t border-[#2A2A2D]">
+        <span id="conn-server-meta">پینگ داخلی ایران</span>
+        <button type="button" onclick="closeConnectModal()" class="text-[#EEEEF0] hover:text-[#3264F5]">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Event Registration Modal (Preserves /api/register 100%) -->
+  <div id="register-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeRegisterModal()">
+    <div class="pg-card w-full max-w-md p-6">
+      <div id="modal-form-state">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[11px] font-semibold text-[#3264F5]">ثبت‌نام رایگان تورنمنت</span>
+            <h3 id="modal-event-title" class="text-base font-bold text-[#EEEEF0] mt-0.5">عنوان رویداد</h3>
+          </div>
+          <button type="button" onclick="closeRegisterModal()" class="pg-icon-btn w-8 h-8">✕</button>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 text-xs">
+          <input type="hidden" id="modal-event-id" value="">
+          <div>
+            <label for="reg-name" class="block text-[#A0A0A5] mb-1.5">نام یا لقب شما</label>
+            <input type="text" id="reg-name" required placeholder="مثلاً: آرش"
+                   class="w-full bg-[#141416] border border-[#2A2A2D] focus:border-[#3264F5] rounded-xl px-3.5 py-2.5 text-sm text-[#EEEEF0] focus:outline-none">
+          </div>
+          <div>
+            <label for="reg-gamertag" class="block text-[#A0A0A5] mb-1.5">شناسه داخل بازی (Nickname / Steam ID)</label>
+            <input type="text" id="reg-gamertag" required placeholder="مثلاً: Arash_CS2"
+                   class="w-full bg-[#141416] border border-[#2A2A2D] focus:border-[#3264F5] rounded-xl px-3.5 py-2.5 text-sm text-[#EEEEF0] ltr-code focus:outline-none">
+          </div>
+          <div>
+            <label for="reg-discord" class="block text-[#A0A0A5] mb-1.5">آیدی دیسکورد</label>
+            <input type="text" id="reg-discord" required placeholder="مثلاً: arash_gg"
+                   class="w-full bg-[#141416] border border-[#2A2A2D] focus:border-[#3264F5] rounded-xl px-3.5 py-2.5 text-sm text-[#EEEEF0] ltr-code focus:outline-none">
+          </div>
+          <div>
+            <label for="reg-phone" class="block text-[#A0A0A5] mb-1.5">شماره تماس یا تلگرام (اختیاری)</label>
+            <input type="text" id="reg-phone" placeholder="0912..."
+                   class="w-full bg-[#141416] border border-[#2A2A2D] focus:border-[#3264F5] rounded-xl px-3.5 py-2.5 text-sm text-[#EEEEF0] ltr-code focus:outline-none">
+          </div>
+
+          <div id="modal-error" class="hidden p-3 rounded-xl bg-[#EF5350]/10 border border-[#EF5350]/30 text-[#EF5350] text-xs"></div>
+
+          <button type="submit" id="modal-submit-btn" class="w-full py-3 rounded-xl pg-btn-primary text-sm">
+            تایید و ثبت‌نام در رویداد
+          </button>
+        </form>
+      </div>
+
+      <div id="modal-accepted-state" class="hidden text-center py-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#36C976]/15 text-[#36C976] flex items-center justify-center mx-auto mb-3 text-xl">✓</div>
+        <h4 class="text-base font-bold text-[#EEEEF0] mb-1.5">ثبت‌نام با موفقیت انجام شد</h4>
+        <p id="modal-success-msg" class="text-xs text-[#A0A0A5] leading-relaxed mb-5"></p>
+        <button type="button" onclick="closeRegisterModal(true)" class="pg-btn-primary px-6 py-2.5 text-xs">بستن و به‌روزرسانی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-5 z-50 pg-card px-4 py-3 flex items-center gap-2.5 shadow-xl border-[#383940]">
+    <span id="toast-icon" class="text-sm">✓</span>
+    <span id="toast-message" class="text-xs font-medium text-[#EEEEF0]"></span>
+  </div>
+
+  <script id="platform-servers-data" type="application/json">{{ servers|tojson }}</script>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

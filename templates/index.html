@@ -1,935 +1,315 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PATOGH GAME — VICE CITY EDITION | به خیابانهای پاتوق سیتی خوش آمدید</title>
-  <meta name="description" content="سرورهای اختصاصی، رقابتهای هیجان‌انگیز و رویدادهای هفتگی؛ همه در یک شهر زنده. پاتوق گیم — نسخه وایس‌سیتی">
+{% extends "base.html" %}
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Persian Fonts: Vazirmatn & Estedad -->
-  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css">
-  <link href="https://cdn.jsdelivr.net/gh/aminabedi68/Estedad/Estedad-font-face.css" rel="stylesheet" type="text/css">
-  <link rel="stylesheet" href="/static/css/custom.css">
+{% block title %}پاتوق گیم | سرورهای اختصاصی کانتر ۲، ماینکرفت و جنرالز{% endblock %}
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            vice: {
-              pink: '#FF3E9D',
-              cyan: '#00D9FF',
-              orange: '#FF8748',
-              purple: '#8A4FFF',
-              navy: '#080B18',
-              ocean: '#10152A',
-              darkpurple: '#191329',
-              sand: '#F5D4A4',
-              white: '#F5F5F7',
-              muted: '#9297A8'
-            }
-          },
-          fontFamily: {
-            sans: ['Vazirmatn', 'Estedad', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-</head>
-<body class="bg-[#080B18] text-[#F5F5F7] font-sans min-h-screen flex flex-col selection:bg-[#FF3E9D] selection:text-white overflow-x-hidden">
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-  <!-- Global Film Grain Texture -->
-  <div class="film-grain fixed inset-0 z-[60] pointer-events-none"></div>
+  <!-- MAIN COLUMN (Right ~68%) -->
+  <section class="lg:col-span-8 space-y-6">
 
-  <!-- CINEMATIC PRELOADER -->
-  <div id="vice-preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 text-center">
-    <div class="relative mb-4">
-      <div class="font-display-en text-5xl sm:text-7xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-[#FF3E9D] via-[#FF8748] to-[#00D9FF] neon-pink-glow">
-        PATOGH GAME
-      </div>
-      <div class="font-hud text-[11px] sm:text-xs tracking-[0.4em] text-[#00D9FF] mt-1 uppercase">
-        VICE CITY EDITION • LOADING CITY
-      </div>
-    </div>
-    <div class="w-48 h-1 bg-white/10 rounded-full overflow-hidden">
-      <div id="preloader-bar" class="h-full w-1/2 bg-gradient-to-r from-[#FF3E9D] to-[#00D9FF] rounded-full animate-pulse"></div>
-    </div>
-  </div>
+    <!-- Featured Showcase Hero -->
+    <div class="pg-hero-stage p-4 sm:p-6 flex flex-col lg:flex-row items-stretch justify-between gap-4">
+      <img id="hero-stage-img"
+           src="{{ games_catalog['cs2'].image }}"
+           alt="کانتر استرایک ۲ پاتوق گیم"
+           class="pg-hero-bg">
+      <div class="pg-hero-vignette"></div>
 
-  <!-- FLOATING VICE CITY NAVIGATION -->
-  <header id="main-nav" class="vice-nav fixed top-0 left-0 right-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-
-      <!-- Logo -->
-      <a href="#home" class="flex items-center gap-3 group shrink-0" aria-label="Patogh Game Home">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#FF3E9D] via-[#8A4FFF] to-[#00D9FF] p-[1.5px] shadow-lg shadow-[#FF3E9D]/25">
-          <div class="w-full h-full bg-[#080B18] rounded-[10px] flex items-center justify-center font-display-en text-2xl text-[#F5F5F7] group-hover:text-[#00D9FF] transition-colors">
-            VI
+      <!-- Bottom-Right Frosted Overlay Card -->
+      <div class="relative z-10 flex flex-col justify-end lg:max-w-[440px] order-1 pt-24 sm:pt-32 lg:pt-0">
+        <div class="pg-hero-frosted p-5 sm:p-6">
+          <div class="flex items-center gap-2 text-[11px] font-medium text-[#A0A0A5] mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#36C976]"></span>
+            <span id="hero-meta-badge">پاتوق گیم • {{ active_servers_count }} سرور فعال با پینگ داخلی</span>
           </div>
-        </div>
-        <div class="leading-tight">
-          <span class="font-display-en text-xl sm:text-2xl tracking-wider text-[#F5F5F7] block">PATOGH GAME</span>
-          <span class="text-[10px] text-[#FF3E9D] font-semibold tracking-wide block -mt-0.5">پاتوق سیتی • وایس ادیشن</span>
-        </div>
-      </a>
-
-      <!-- Desktop Menu -->
-      <nav class="hidden lg:flex items-center gap-6 text-xs font-bold" aria-label="Primary Navigation">
-        <a href="#home" data-nav-link class="nav-link text-[#F5F5F7] hover:text-[#00D9FF] transition-colors py-1">HOME <span class="text-[10px] text-[#9297A8] font-normal mr-1">خانه</span></a>
-        <a href="#city-map" data-nav-link class="nav-link text-[#F5F5F7] hover:text-[#FF3E9D] transition-colors py-1">CITY MAP <span class="text-[10px] text-[#9297A8] font-normal mr-1">نقشه</span></a>
-        <a href="#servers" data-nav-link class="nav-link text-[#F5F5F7] hover:text-[#00D9FF] transition-colors py-1">SERVERS <span class="text-[10px] text-[#9297A8] font-normal mr-1">سرورها</span></a>
-        <a href="#events" data-nav-link class="nav-link text-[#F5F5F7] hover:text-[#FF8748] transition-colors py-1">EVENTS <span class="text-[10px] text-[#9297A8] font-normal mr-1">رویدادها</span></a>
-        <a href="#most-wanted" data-nav-link class="nav-link text-[#F5F5F7] hover:text-[#FF3E9D] transition-colors py-1">MOST WANTED <span class="text-[10px] text-[#9297A8] font-normal mr-1">برترین‌ها</span></a>
-        <a href="#community" data-nav-link class="nav-link text-[#F5F5F7] hover:text-[#00D9FF] transition-colors py-1">COMMUNITY <span class="text-[10px] text-[#9297A8] font-normal mr-1">کامیونیتی</span></a>
-      </nav>
-
-      <!-- Right Actions: Live City Pill + Discord + Admin + Mobile Toggle -->
-      <div class="flex items-center gap-2.5">
-        <div class="hidden sm:flex items-center gap-2 bg-[#10152A]/85 border border-[#00D9FF]/35 px-3 py-1.5 rounded-full text-[11px] backdrop-blur-md">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-[#9297A8]">CITY LIVE:</span>
-          <strong class="font-hud text-[#00D9FF]" id="nav-players-count">{{ total_players }}</strong>
-        </div>
-
-        <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" aria-label="Discord Community"
-           class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#5865F2]/20 hover:bg-[#5865F2]/35 border border-[#5865F2]/60 text-[#F5F5F7] text-xs font-semibold transition">
-          <span>💬</span>
-          <span class="font-space">DISCORD</span>
-        </a>
-
-        <a href="/admin" aria-label="CCTV Admin Panel"
-           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#191329]/85 hover:bg-[#FF3E9D]/20 border border-[#FF3E9D]/45 text-[#F5F5F7] text-xs font-hud transition">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#FF3E9D]"></span>
-          <span>CCTV</span>
-        </a>
-
-        <!-- Mobile Menu Button -->
-        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="باز کردن منو" aria-expanded="false"
-                class="lg:hidden p-2 rounded-xl bg-[#10152A]/90 border border-white/15 text-[#F5F5F7] hover:border-[#00D9FF] transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Radio Broadcast Ticker -->
-    {% if broadcast %}
-    <div class="bg-[#080B18]/85 border-t border-white/10 px-4 py-1.5 text-[11px] text-[#00D9FF] flex items-center justify-center gap-2.5 backdrop-blur-md">
-      <span class="px-2 py-0.5 rounded bg-[#FF3E9D] text-white font-hud font-bold text-[9px] tracking-wider uppercase shrink-0">VICE FM</span>
-      <span class="truncate">{{ broadcast }}</span>
-    </div>
-    {% endif %}
-
-    <!-- Mobile Slide Drawer -->
-    <div id="mobile-drawer" class="hidden lg:hidden bg-[#080B18]/95 backdrop-blur-2xl border-b border-[#FF3E9D]/30 px-6 py-5 space-y-3">
-      <div class="flex flex-col gap-3 text-sm font-bold">
-        <a href="#home" onclick="toggleMobileMenu()" class="text-[#F5F5F7] hover:text-[#00D9FF] py-1 flex justify-between"><span>HOME</span><span class="text-xs text-[#9297A8]">خانه</span></a>
-        <a href="#city-map" onclick="toggleMobileMenu()" class="text-[#F5F5F7] hover:text-[#FF3E9D] py-1 flex justify-between"><span>CITY MAP</span><span class="text-xs text-[#9297A8]">نقشه شهر</span></a>
-        <a href="#servers" onclick="toggleMobileMenu()" class="text-[#F5F5F7] hover:text-[#00D9FF] py-1 flex justify-between"><span>SERVERS</span><span class="text-xs text-[#9297A8]">سرورها</span></a>
-        <a href="#events" onclick="toggleMobileMenu()" class="text-[#F5F5F7] hover:text-[#FF8748] py-1 flex justify-between"><span>EVENTS</span><span class="text-xs text-[#9297A8]">رویدادها</span></a>
-        <a href="#most-wanted" onclick="toggleMobileMenu()" class="text-[#F5F5F7] hover:text-[#FF3E9D] py-1 flex justify-between"><span>MOST WANTED</span><span class="text-xs text-[#9297A8]">تحت تعقیب</span></a>
-        <a href="#community" onclick="toggleMobileMenu()" class="text-[#F5F5F7] hover:text-[#00D9FF] py-1 flex justify-between"><span>COMMUNITY</span><span class="text-xs text-[#9297A8]">کامیونیتی</span></a>
-      </div>
-      <div class="pt-3 border-t border-white/10 flex gap-3">
-        <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-[#5865F2] text-center text-xs font-bold text-white">DISCORD</a>
-        <a href="/admin" class="flex-1 py-2.5 rounded-xl bg-[#191329] border border-[#FF3E9D]/50 text-center text-xs font-hud text-[#F5F5F7]">CCTV ADMIN</a>
-      </div>
-    </div>
-  </header>
-
-  <!-- =====================================================================
-       SECTION 1: HERO — ENTER VICE CITY (100vh Cinematic Opening)
-       ===================================================================== -->
-  <section id="home" class="relative min-h-screen w-full flex items-center pt-28 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
-    <!-- Parallax City Backdrop -->
-    <div id="hero-bg" class="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
-         style="background-image: url('/static/images/hero-boulevard.jpg');"></div>
-
-    <!-- Atmospheric Lighting & Fog Layers -->
-    <div class="absolute inset-0 bg-gradient-to-b from-[#080B18]/80 via-[#191329]/45 to-[#080B18]"></div>
-    <div class="absolute inset-0 bg-gradient-to-l from-[#080B18]/90 via-[#080B18]/50 to-transparent"></div>
-    <div class="absolute -top-24 -right-24 w-[460px] h-[460px] rounded-full bg-[#FF3E9D]/18 blur-[120px] pointer-events-none"></div>
-    <div class="absolute bottom-0 -left-24 w-[480px] h-[480px] rounded-full bg-[#00D9FF]/14 blur-[130px] pointer-events-none"></div>
-
-    <!-- Lightweight Atmospheric Particles Canvas (Desktop) -->
-    <canvas id="vice-particles" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
-
-    <!-- Subtle Moving Traffic Streaks along Boulevard -->
-    <div class="hidden md:block absolute bottom-[18%] left-0 right-0 h-12 pointer-events-none overflow-hidden z-10 opacity-60">
-      <div class="traffic-streak w-36 h-[2px] bg-gradient-to-r from-transparent via-[#FF3E9D] to-[#F5D4A4] rounded-full blur-[1px]"></div>
-      <div class="traffic-streak w-24 h-[2px] bg-gradient-to-r from-transparent via-[#00D9FF] to-white rounded-full blur-[1px] mt-5" style="animation-delay: -4.2s; animation-duration: 7s;"></div>
-    </div>
-
-    <!-- Hero Content Container -->
-    <div class="relative z-20 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      
-      <!-- Main Typography & CTAs -->
-      <div class="lg:col-span-8 space-y-6">
-        <div class="hero-stagger inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#10152A]/85 border border-[#FF3E9D]/45 backdrop-blur-md">
-          <span class="w-2 h-2 rounded-full bg-[#FF3E9D] animate-ping"></span>
-          <span class="font-space text-xs tracking-widest text-[#F5D4A4] uppercase">LEONIDA COAST • OPEN WORLD GAMING HUB</span>
-        </div>
-
-        <div class="hero-stagger space-y-2">
-          <div dir="ltr" class="text-right font-display-en text-5xl sm:text-7xl lg:text-8xl leading-[0.95] text-[#F5F5F7] chromatic-title">
-            WELCOME TO <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FF3E9D] via-[#FF8748] to-[#00D9FF]">PATOGH CITY</span>
-          </div>
-          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-[#F5F5F7] leading-tight">
-            به خیابان‌های <span class="text-[#00D9FF] neon-cyan-glow">پاتوق سیتی</span> خوش آمدید
+          <h1 id="hero-title" class="text-2xl sm:text-[32px] font-bold text-[#EEEEF0] leading-snug tracking-tight">
+            دنیای بازی، به سبک خودت.
           </h1>
-        </div>
-
-        <div class="hero-stagger space-y-2 max-w-2xl">
-          <p dir="ltr" class="text-right font-space text-sm sm:text-base tracking-widest text-[#FF8748] uppercase font-semibold">
-            Your City. Your Game. Your Rules.
+          <p id="hero-desc" class="text-[13px] sm:text-sm text-[#B4B6C0] mt-2 leading-relaxed">
+            سرور اختصاصی بازیات رو بساز و پاتوق خودت رو داشته باش.
           </p>
-          <p class="text-base sm:text-xl text-[#9297A8] leading-relaxed">
-            سرورهای اختصاصی، رقابت‌های هیجان‌انگیز و رویدادهای هفتگی؛ همه در یک شهر زنده.
-          </p>
-        </div>
 
-        <!-- Staggered CTAs -->
-        <div class="hero-stagger flex flex-wrap items-center gap-4 pt-2">
-          <a href="#city-map" class="magnetic-btn px-7 py-4 rounded-2xl bg-gradient-to-r from-[#FF3E9D] to-[#8A4FFF] hover:brightness-110 text-white font-black text-sm sm:text-base shadow-[0_12px_35px_-8px_rgba(255,62,157,0.65)] transition flex items-center gap-3">
-            <span class="font-space tracking-wider">ENTER THE CITY</span>
-            <span class="text-xs font-normal opacity-90">| ورود به شهر</span>
-          </a>
-          <a href="#servers" class="magnetic-btn px-7 py-4 rounded-2xl bg-[#10152A]/85 hover:bg-[#191329] border border-[#00D9FF]/60 text-[#00D9FF] font-bold text-sm sm:text-base backdrop-blur-md shadow-[0_10px_30px_-10px_rgba(0,217,255,0.35)] transition flex items-center gap-3">
-            <span class="font-space tracking-wider">EXPLORE SERVERS</span>
-            <span class="text-xs font-normal text-[#F5F5F7]">| سرورهای بازی</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Live City Status Telemetry Panel (Real Backend Data Only) -->
-      <div class="lg:col-span-4 hero-stagger">
-        <div class="bg-[#080B18]/80 backdrop-blur-xl border border-white/15 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
-          <div class="scanlines absolute inset-0 opacity-30"></div>
-          <div class="relative z-10">
-            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
-              <div>
-                <span class="font-hud text-[10px] text-[#00D9FF] tracking-widest uppercase block">CITY TELEMETRY</span>
-                <h2 class="text-base font-bold text-[#F5F5F7]">وضعیت زنده پاتوق سیتی</h2>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-hud text-[10px]">LIVE SYNC</span>
-            </div>
-
-            <div class="space-y-3.5">
-              <div class="flex items-center justify-between bg-[#10152A]/80 border border-white/10 rounded-2xl p-4">
-                <div>
-                  <span class="text-[11px] font-space text-[#9297A8] block">ONLINE PLAYERS</span>
-                  <span class="text-xs text-[#F5F5F7] font-semibold">بازیکنان آنلاین</span>
-                </div>
-                <span class="font-hud text-2xl font-extrabold text-[#FF3E9D]" id="hero-players-count">{{ total_players }}</span>
-              </div>
-
-              <div class="flex items-center justify-between bg-[#10152A]/80 border border-white/10 rounded-2xl p-4">
-                <div>
-                  <span class="text-[11px] font-space text-[#9297A8] block">ACTIVE SERVERS</span>
-                  <span class="text-xs text-[#F5F5F7] font-semibold">سرورهای فعال</span>
-                </div>
-                <span class="font-hud text-2xl font-extrabold text-[#00D9FF]" id="hero-servers-count">{{ active_servers_count }}</span>
-              </div>
-
-              <div class="flex items-center justify-between bg-[#10152A]/80 border border-white/10 rounded-2xl p-4">
-                <div>
-                  <span class="text-[11px] font-space text-[#9297A8] block">UPCOMING EVENTS</span>
-                  <span class="text-xs text-[#F5F5F7] font-semibold">رویدادهای پیش‌رو</span>
-                </div>
-                <span class="font-hud text-2xl font-extrabold text-[#FF8748]" id="hero-events-count">{{ upcoming_events_count }}</span>
-              </div>
-            </div>
-
-            <button onclick="refreshServers()" class="mt-5 w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-[#F5F5F7] flex items-center justify-center gap-2 transition">
-              <span id="refresh-icon">🔄</span>
-              <span>به‌روزرسانی لحظه‌ای شهر</span>
-            </button>
+          <div class="mt-5 flex items-center gap-3">
+            <a id="hero-primary-cta" href="/servers" class="pg-btn-primary px-6 py-2.5 inline-flex items-center justify-center">
+              ساخت سرور
+            </a>
+            <a id="hero-secondary-arrow" href="/games/cs2" aria-label="مشاهده صفحه بازی"
+               class="w-10 h-10 rounded-full bg-[#3264F5] hover:bg-[#4675FF] text-white inline-flex items-center justify-center transition">
+              ←
+            </a>
           </div>
         </div>
       </div>
 
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 2: CITY MAP — STRONGHOLD FOG OF WAR × VICE CITY
-       ===================================================================== -->
-  <section id="city-map" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-      <div>
-        <span class="font-hud text-xs text-[#00D9FF] tracking-[0.25em] uppercase block mb-1">STRONGHOLD FOG OF WAR × VICE CITY</span>
-        <h2 class="text-3xl sm:text-5xl font-black text-[#F5F5F7]">
-          نقشه اکتشافی <span class="text-[#FF3E9D]">پاتوق سیتی</span>
-        </h2>
-        <p class="text-sm text-[#9297A8] mt-2 max-w-2xl">
-          مانند نقشه جنگ‌های صلیبی، شهر در تاریکی است! نشانگر موس (یا انگشت خود) را روی نقاط مرموز <strong class="text-[#00D9FF]">?</strong> حرکت دهید تا مه سیاه کنار برود و سرورها و بیلبوردهای پنهان باز شوند.
-        </p>
-      </div>
-
-      <!-- Fog Control Buttons + Quick District Tabs -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="reveal-map-btn" onclick="revealFullMap()"
-                class="px-3.5 py-2 rounded-xl bg-[#00D9FF]/15 hover:bg-[#00D9FF]/30 border border-[#00D9FF]/60 text-[#00D9FF] font-hud text-[11px] font-bold transition flex items-center gap-1.5">
-          <span>💡</span>
-          <span>REVEAL MAP</span>
+      <!-- Left Vertical Featured Switcher Stack (2x2 compact on mobile, 1-col vertical on desktop) -->
+      <div class="relative z-10 w-full lg:w-[275px] grid grid-cols-2 lg:flex lg:flex-col justify-center gap-2 sm:gap-2.5 order-2">
+        <button type="button" onclick="selectHeroFeature('cs2')" data-hero-switch="cs2"
+                class="pg-switcher-card is-active p-2.5 flex items-center gap-3 text-right">
+          <img src="/static/images/thumb-cs2.jpg" alt="کانتر استرایک ۲" class="w-12 h-12 rounded-xl object-cover shrink-0">
+          <div class="min-w-0">
+            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">کانتر استرایک ۲</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">رقابتی ۵v۵ • پینگ ۲۴ms</div>
+          </div>
         </button>
-        <button id="reset-fog-btn" onclick="resetFogOfWar()"
-                class="px-3 py-2 rounded-xl bg-[#10152A] hover:bg-white/10 border border-white/15 text-[#9297A8] hover:text-white font-hud text-[11px] transition">
-          RESET FOG
+
+        <button type="button" onclick="selectHeroFeature('minecraft')" data-hero-switch="minecraft"
+                class="pg-switcher-card p-2.5 flex items-center gap-3 text-right">
+          <img src="/static/images/game-minecraft.jpg" alt="ماینکرفت" class="w-12 h-12 rounded-xl object-cover shrink-0">
+          <div class="min-w-0">
+            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">ماینکرفت</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">سروایول و بدوارز • جاوا و بدراک</div>
+          </div>
         </button>
-      </div>
-    </div>
 
-    <!-- Main Fog of War Map + Location Info Card + Stronghold Bottom Tactical Bar -->
-    <div class="rounded-3xl overflow-hidden border border-[#00D9FF]/40 bg-[#050711] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95)]">
-      
-      <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        <!-- Interactive Fog-of-War Map Stage (8 cols) -->
-        <div id="fog-map-stage" class="lg:col-span-8 relative overflow-hidden bg-[#050711] min-h-[340px] sm:min-h-[480px] select-none cursor-crosshair">
-          <img src="/static/images/vice-city-map.jpg" alt="نقشه اکتشافی پاتوق سیتی" loading="lazy"
-               class="w-full h-full object-cover block pointer-events-none">
-          
-          <!-- Ambient Grid Overlay -->
-          <div class="absolute inset-0 bg-gradient-to-t from-[#080B18]/65 via-transparent to-[#080B18]/25 pointer-events-none"></div>
+        <button type="button" onclick="selectHeroFeature('generals')" data-hero-switch="generals"
+                class="pg-switcher-card p-2.5 flex items-center gap-3 text-right">
+          <img src="/static/images/thumb-generals.jpg" alt="جنرالز زیرو آور" class="w-12 h-12 rounded-xl object-cover shrink-0">
+          <div class="min-w-0">
+            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">جنرالز زیرو آور</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">لابی کلاسیک و مچ‌میکینگ اختصاصی</div>
+          </div>
+        </button>
 
-          <!-- Fog of War Canvas Layer (Clears as user explores) -->
-          <canvas id="fog-canvas" class="absolute inset-0 w-full h-full z-10 pointer-events-none"></canvas>
-
-          <!-- Searchlight Crosshair Cursor -->
-          <div id="fog-crosshair" aria-hidden="true">
-            <svg viewBox="0 0 100 100" class="w-full h-full">
-              <circle cx="50" cy="50" r="38" fill="none" stroke="#00D9FF" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.8"/>
-              <circle cx="50" cy="50" r="14" fill="none" stroke="#FF3E9D" stroke-width="1.5" opacity="0.9"/>
-              <line x1="50" y1="2" x2="50" y2="20" stroke="#00D9FF" stroke-width="1.5"/>
-              <line x1="50" y1="80" x2="50" y2="98" stroke="#00D9FF" stroke-width="1.5"/>
-              <line x1="2" y1="50" x2="20" y2="50" stroke="#00D9FF" stroke-width="1.5"/>
-              <line x1="80" y1="50" x2="98" y2="50" stroke="#00D9FF" stroke-width="1.5"/>
+        <button type="button" onclick="selectHeroFeature('events')" data-hero-switch="events"
+                class="pg-switcher-card p-2.5 flex items-center gap-3 text-right">
+          <div class="w-12 h-12 rounded-xl bg-[#252527] border border-[#383940] flex items-center justify-center text-[#3264F5] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zM5 7H4a2 2 0 000 4h1m14-4h1a2 2 0 010 4h-1"/>
             </svg>
           </div>
-
-          <!-- Map HUD Coordinates Overlay -->
-          <div class="absolute top-4 right-4 z-30 bg-[#080B18]/85 backdrop-blur-md border border-[#00D9FF]/45 px-3 py-1.5 rounded-lg font-hud text-[10px] text-[#00D9FF] pointer-events-none">
-            FOG OF WAR ACTIVE • MOVE TO SCOUT
+          <div class="min-w-0">
+            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">رویدادهای هفتگی</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">مسابقات رایگان با جوایز فصلی</div>
           </div>
-
-          <!-- Server Location Beacons (Sit above Fog Canvas as '?' when undiscovered, reveal on hover/click!) -->
-          {% for server in servers %}
-          <button onclick="selectMapLocation('{{ server.id }}', true)" data-map-pin="{{ server.id }}"
-                  data-x="{{ server.map_x }}" data-y="{{ server.map_y }}"
-                  style="left: {{ server.map_x }}%; top: {{ server.map_y }}%;"
-                  aria-label="کشف و انتخاب {{ server.venue_name }}"
-                  class="map-pin-btn absolute z-20 group cursor-pointer focus:outline-none {% if loop.first %}is-active is-discovered{% endif %}">
-            
-            <!-- Undiscovered '?' Beacon (Shown inside black fog) -->
-            <div class="pin-mystery {% if loop.first %}hidden{% endif %} relative">
-              <div class="fog-mystery-ring-outer"></div>
-              <div class="fog-mystery-beacon">?</div>
-            </div>
-
-            <!-- Discovered Neon Landmark Badge -->
-            <div class="pin-revealed {% if not loop.first %}hidden{% endif %} relative">
-              <span class="map-pin-ring absolute inset-0 rounded-full bg-[#00D9FF]/60"></span>
-              <div class="relative flex items-center gap-2 bg-[#080B18]/95 border-2 {% if loop.index == 1 %}border-[#FF3E9D]{% elif loop.index == 2 %}border-[#00D9FF]{% else %}border-[#8A4FFF]{% endif %} px-2.5 py-1.5 rounded-full shadow-xl backdrop-blur-md">
-                <span class="text-sm">{{ server.game_icon }}</span>
-                <span class="font-hud text-[10px] font-bold text-white whitespace-nowrap hidden sm:inline">{{ server.venue_name }}</span>
-              </div>
-            </div>
-          </button>
-          {% endfor %}
-
-          <!-- Extra Landmark Beacon: Ocean Drive Billboard -->
-          <button onclick="jumpToLandmark('billboard', 64, 66)" data-extra-pin="billboard"
-                  data-x="64" data-y="66" style="left: 64%; top: 66%;"
-                  aria-label="کشف بیلبورد اتوبان Ocean Drive"
-                  class="map-pin-btn absolute z-20 cursor-pointer focus:outline-none">
-            <div class="pin-mystery relative">
-              <div class="fog-mystery-ring-outer"></div>
-              <div class="fog-mystery-beacon" style="border-color: #FF8748; color: #FF8748;">?</div>
-            </div>
-            <div class="pin-revealed hidden relative">
-              <div class="flex items-center gap-1.5 bg-[#080B18]/95 border-2 border-[#FF8748] px-2.5 py-1 rounded-full shadow-xl">
-                <span class="text-xs">🪧</span>
-                <span class="font-hud text-[10px] font-bold text-[#F5D4A4] whitespace-nowrap hidden sm:inline">BILLBOARD GUIDE</span>
-              </div>
-            </div>
-          </button>
-
-          <!-- Extra Landmark Beacon: Heist Contracts HQ -->
-          <button onclick="jumpToLandmark('events', 32, 34)" data-extra-pin="heist"
-                  data-x="32" data-y="34" style="left: 32%; top: 34%;"
-                  aria-label="کشف مرکز قراردادهای مسابقه"
-                  class="map-pin-btn absolute z-20 cursor-pointer focus:outline-none">
-            <div class="pin-mystery relative">
-              <div class="fog-mystery-ring-outer"></div>
-              <div class="fog-mystery-beacon" style="border-color: #FF3E9D; color: #FF3E9D;">?</div>
-            </div>
-            <div class="pin-revealed hidden relative">
-              <div class="flex items-center gap-1.5 bg-[#080B18]/95 border-2 border-[#FF3E9D] px-2.5 py-1 rounded-full shadow-xl">
-                <span class="text-xs">💼</span>
-                <span class="font-hud text-[10px] font-bold text-[#FF3E9D] whitespace-nowrap hidden sm:inline">HEIST CONTRACTS</span>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        <!-- Animated Location Information Panel (4 cols) -->
-        <div id="map-info-panel" class="lg:col-span-4 bg-[#10152A]/95 backdrop-blur-xl border-t lg:border-t-0 lg:border-r border-[#FF3E9D]/30 flex flex-col justify-between transition-all duration-300">
-          {% set first_srv = servers[0] %}
-          <div>
-            <div class="relative h-44 overflow-hidden">
-              <img id="panel-image" src="{{ first_srv.image }}" alt="{{ first_srv.venue_name }}" class="w-full h-full object-cover transition duration-500">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#10152A] via-[#10152A]/40 to-transparent"></div>
-              <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-[#080B18]/85 px-2.5 py-1 rounded-full border border-emerald-400/50 text-[10px] font-hud text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                <span id="panel-status">{{ first_srv.status|upper }}</span>
-              </div>
-              <div class="absolute bottom-3 right-4">
-                <span id="panel-zone" class="text-[10px] font-space text-[#F5D4A4] uppercase tracking-wider block">{{ first_srv.city_zone }}</span>
-                <h3 id="panel-venue" class="font-display-en text-2xl tracking-wider text-white">{{ first_srv.venue_name }}</h3>
-              </div>
-            </div>
-
-            <div class="p-5 space-y-4">
-              <div>
-                <div class="flex items-center gap-2 text-xs text-[#00D9FF] font-semibold mb-1">
-                  <span id="panel-icon">{{ first_srv.game_icon }}</span>
-                  <span id="panel-game">{{ first_srv.game }}</span>
-                </div>
-                <h4 id="panel-name" class="text-base font-bold text-[#F5F5F7]">{{ first_srv.name }}</h4>
-                <p id="panel-desc" class="text-xs text-[#9297A8] leading-relaxed mt-2">{{ first_srv.description }}</p>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="bg-[#080B18]/80 border border-white/10 rounded-xl p-3">
-                  <span class="text-[10px] text-[#9297A8] block">بازیکنان</span>
-                  <strong id="panel-players" class="font-hud text-sm text-[#FF3E9D]">{{ first_srv.players }} / {{ first_srv.max_players }}</strong>
-                </div>
-                <div class="bg-[#080B18]/80 border border-white/10 rounded-xl p-3">
-                  <span class="text-[10px] text-[#9297A8] block">پینگ شبکه</span>
-                  <strong id="panel-ping" class="font-hud text-sm text-[#00D9FF]">{{ first_srv.ping }}</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-5 pt-0 space-y-2.5">
-            <div class="bg-[#080B18] border border-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-              <code id="panel-ip" dir="ltr" class="font-hud text-xs text-[#00D9FF] truncate">{{ first_srv.ip }}{% if first_srv.port != '25565' %}:{{ first_srv.port }}{% endif %}</code>
-              <button id="panel-copy-btn" onclick="copyCurrentPanelIP()" class="px-3 py-1.5 rounded-lg bg-[#00D9FF] hover:brightness-110 text-[#080B18] font-bold text-[11px] transition shrink-0">
-                کپی IP
-              </button>
-            </div>
-            <button onclick="joinFromPanel()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF3E9D] to-[#8A4FFF] hover:brightness-110 text-white font-bold text-xs transition shadow-lg">
-              اتصال به این منطقه (Join Server) ⚡
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- STRONGHOLD CRUSADER STYLE BOTTOM TACTICAL COMMAND HUD BAR -->
-      <div class="stronghold-hud-bar px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
-        
-        <!-- Left: Live Interactive Mini-Map Mirror + Discovery Meter -->
-        <div class="flex items-center gap-4 w-full md:w-auto">
-          <div class="relative w-24 h-16 rounded-xl overflow-hidden border border-[#00D9FF]/60 bg-[#050711] shrink-0 shadow-inner">
-            <img src="/static/images/vice-city-map.jpg" alt="مینی‌مپ" class="w-full h-full object-cover opacity-80">
-            <canvas id="minimap-canvas" width="96" height="64" class="absolute inset-0 w-full h-full"></canvas>
-          </div>
-
-          <div class="flex-1 min-w-[180px]">
-            <div class="flex items-center justify-between text-[11px] font-hud mb-1">
-              <span class="text-[#9297A8]">MAP EXPLORED:</span>
-              <strong id="explored-percent-label" class="text-[#00D9FF]">18%</strong>
-            </div>
-            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-              <div id="explored-progress-bar" class="h-full bg-gradient-to-r from-[#FF3E9D] via-[#FF8748] to-[#00D9FF] transition-all duration-300" style="width: 18%;"></div>
-            </div>
-            <div class="text-[10px] text-[#9297A8] mt-1">موس را روی بخش‌های تاریک بکشید تا شهر کشف شود</div>
-          </div>
-        </div>
-
-        <!-- Center/Right: Stronghold Quick District Tabs -->
-        <div class="flex flex-wrap items-center justify-center md:justify-end gap-2 w-full md:w-auto">
-          {% for server in servers %}
-          <button onclick="selectMapLocation('{{ server.id }}', true)" data-map-tab="{{ server.id }}"
-                  class="map-tab-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition {% if loop.first %}bg-[#FF3E9D]/20 border-[#FF3E9D] text-white{% else %}bg-[#080B18] border-white/15 text-[#9297A8] hover:text-white{% endif %}">
-            {{ server.game_icon }} {{ server.venue_name }}
-          </button>
-          {% endfor %}
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 3: SERVER LOCATIONS — CITY DISTRICTS (Distinct Identities)
-       ===================================================================== -->
-  <section id="servers" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
-    <div class="text-center max-w-2xl mx-auto mb-12">
-      <span class="font-hud text-xs text-[#FF3E9D] tracking-[0.25em] uppercase block mb-1">CITY DISTRICTS & VENUES</span>
-      <h2 class="text-3xl sm:text-5xl font-black text-[#F5F5F7]">مناطق سرور در شهر</h2>
-      <p class="text-sm text-[#9297A8] mt-2">هر سرور یک محیط مجزا با هویت بصری منحصربه‌فرد در وایس‌سیتی دارد.</p>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
-      {% for server in servers %}
-      {% set theme = server.district_theme or 'malibu' %}
-      <article class="district-card district-{{ theme }} min-h-[430px] flex flex-col justify-between p-6">
-        <!-- Environmental Background -->
-        <img src="{{ server.image }}" alt="{{ server.venue_name }}" loading="lazy"
-             class="district-bg absolute inset-0 w-full h-full object-cover">
-
-        <!-- Distinct District Atmospheric Vignette -->
-        {% if theme == 'malibu' %}
-        <div class="absolute inset-0 bg-gradient-to-t from-[#080B18] via-[#191329]/70 to-[#FF8748]/20"></div>
-        {% elif theme == 'docks' %}
-        <div class="absolute inset-0 bg-gradient-to-t from-[#080B18] via-[#10152A]/80 to-[#00D9FF]/15"></div>
-        {% else %}
-        <div class="absolute inset-0 bg-gradient-to-t from-[#080B18] via-[#191329]/75 to-[#8A4FFF]/25"></div>
-        {% endif %}
-
-        <div class="district-light-sweep"></div>
-
-        <!-- District Top Bar -->
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <span class="px-3 py-1 rounded-full text-[10px] font-hud uppercase tracking-wider backdrop-blur-md border
-            {% if theme == 'malibu' %}bg-[#FF8748]/20 border-[#FF8748]/50 text-[#F5D4A4]
-            {% elif theme == 'docks' %}bg-[#00D9FF]/15 border-[#00D9FF]/45 text-[#00D9FF]
-            {% else %}bg-[#8A4FFF]/25 border-[#8A4FFF]/55 text-[#F5F5F7]{% endif %}">
-            {{ server.city_zone }}
-          </span>
-          <span class="px-2.5 py-1 rounded-full bg-[#080B18]/80 border border-emerald-400/50 text-emerald-300 font-hud text-[10px] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-            {{ server.status|upper }}
-          </span>
-        </div>
-
-        <!-- District Identity & Server Controls -->
-        <div class="relative z-10 space-y-4">
-          <div>
-            <div class="font-display-en text-3xl tracking-wider text-white drop-shadow">{{ server.venue_name }}</div>
-            <div class="text-xs font-bold text-[#00D9FF] flex items-center gap-1.5 mt-0.5">
-              <span>{{ server.game_icon }}</span>
-              <span>{{ server.game }}</span>
-              <span class="text-[#9297A8]">• {{ server.version }}</span>
-            </div>
-            <h3 class="text-base font-bold text-[#F5F5F7] mt-2">{{ server.name }}</h3>
-            <p class="text-xs text-[#9297A8] leading-relaxed mt-1.5">{{ server.description }}</p>
-          </div>
-
-          <!-- Capacity & Ping -->
-          <div class="bg-[#080B18]/75 backdrop-blur-md border border-white/10 rounded-2xl p-3">
-            <div class="flex justify-between text-[11px] mb-1.5">
-              <span class="text-[#9297A8]">ظرفیت آنلاین: <strong class="font-hud text-[#F5F5F7]">{{ server.players }} / {{ server.max_players }}</strong></span>
-              <span class="font-hud text-[#00D9FF]">📶 {{ server.ping }}</span>
-            </div>
-            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-[#FF3E9D] via-[#FF8748] to-[#00D9FF]"
-                   style="width: {{ (server.players / server.max_players * 100)|round }}%"></div>
-            </div>
-          </div>
-
-          <!-- IP Copy & Join Actions -->
-          <div class="flex items-center gap-2">
-            <button onclick="copyToClipboard('{{ server.ip }}')"
-                    class="flex-1 py-2.5 px-3 rounded-xl bg-[#080B18]/90 hover:bg-[#10152A] border border-white/20 text-xs font-hud text-[#00D9FF] transition truncate"
-                    dir="ltr">
-              {{ server.ip }}{% if server.port != '25565' %}:{{ server.port }}{% endif %} 📋
-            </button>
-            <button onclick="openJoinGuide('{{ server.venue_name }}', '{{ server.ip }}')"
-                    class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#FF3E9D] to-[#8A4FFF] hover:brightness-110 text-white font-bold text-xs transition shrink-0">
-              ورود
-            </button>
-          </div>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 4: OCEAN DRIVE — INTERACTIVE CITY BILLBOARD
-       ===================================================================== -->
-  <section id="billboard" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
-    <div class="text-center max-w-2xl mx-auto mb-10">
-      <span class="font-hud text-xs text-[#FF8748] tracking-[0.25em] uppercase block mb-1">OCEAN DRIVE HIGHWAY • EXIT 06</span>
-      <h2 class="text-3xl sm:text-5xl font-black text-[#F5F5F7]">بیلبورد راهنمای ورود به شهر</h2>
-      <p class="text-sm text-[#9297A8] mt-2">تنها در سه قدم، رایگان وارد سرورهای پاتوق سیتی شوید.</p>
-    </div>
-
-    <div class="relative rounded-3xl overflow-hidden border border-[#FF3E9D]/35 bg-[#080B18] shadow-2xl">
-      <img src="/static/images/billboard-street.jpg" alt="بیلبورد بزرگ اتوبان Ocean Drive پاتوق گیم" loading="lazy"
-           class="w-full h-auto block object-cover min-h-[300px]">
-      <div class="hidden lg:block billboard-lamp-glow absolute top-[8%] left-[20%] w-[34%] h-[40%] pointer-events-none"></div>
-
-      <!-- Desktop Physical Billboard Screen Overlay -->
-      <div class="hidden lg:flex flex-col justify-between absolute top-[13.8%] left-[24.2%] w-[25.6%] h-[30%] p-3.5 billboard-screen-perspective bg-[#080B18]/50 backdrop-blur-[2px] rounded-sm text-center">
-        <div>
-          <div class="font-hud text-[10px] font-bold text-[#00D9FF] tracking-widest uppercase neon-cyan-glow">
-            OCEAN DRIVE • FREE ENTRY
-          </div>
-          <div class="text-xs font-black text-[#F5F5F7] mt-0.5">راهنمای اتصال در ۳ مرحله</div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-1.5 my-1" dir="ltr">
-          <div class="bg-[#080B18]/85 border border-[#FF3E9D]/55 rounded-lg p-1.5">
-            <div class="font-display-en text-lg text-[#FF3E9D] leading-none">01</div>
-            <div class="font-space text-[9px] font-bold text-white mt-0.5">COPY SERVER IP</div>
-            <div class="text-[8px] text-[#9297A8]">کپی آی‌پی</div>
-          </div>
-          <div class="bg-[#080B18]/85 border border-[#00D9FF]/55 rounded-lg p-1.5">
-            <div class="font-display-en text-lg text-[#00D9FF] leading-none">02</div>
-            <div class="font-space text-[9px] font-bold text-white mt-0.5">LAUNCH GAME</div>
-            <div class="text-[8px] text-[#9297A8]">اجرای بازی</div>
-          </div>
-          <div class="bg-[#080B18]/85 border border-[#FF8748]/55 rounded-lg p-1.5">
-            <div class="font-display-en text-lg text-[#FF8748] leading-none">03</div>
-            <div class="font-space text-[9px] font-bold text-white mt-0.5">ENTER CITY</div>
-            <div class="text-[8px] text-[#9297A8]">ورود رایگان</div>
-          </div>
-        </div>
-
-        <button onclick="copyToClipboard('play.patoghgame.ir')" dir="ltr"
-                class="mx-auto px-4 py-1 rounded-full bg-[#080B18]/95 border border-[#00D9FF] text-[#00D9FF] font-hud text-[11px] font-bold shadow-[0_0_16px_rgba(0,217,255,0.5)] hover:scale-105 transition">
-          play.patoghgame.ir 📋
         </button>
       </div>
     </div>
 
-    <!-- Responsive Mobile/Tablet Billboard Steps (< lg) -->
-    <div class="lg:hidden mt-5 bg-[#10152A]/95 border border-[#00D9FF]/45 rounded-2xl p-5 shadow-xl">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-        <div class="bg-[#080B18] border border-[#FF3E9D]/40 rounded-xl p-4">
-          <div class="font-display-en text-2xl text-[#FF3E9D]">01 — COPY SERVER IP</div>
-          <div class="text-xs text-[#9297A8] mt-1">آی‌پی سرور دلخواه خود را از نقشه یا بخش سرورها کپی کنید.</div>
+    <!-- Active Game Servers Section (2-Column Compact Directory) -->
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg sm:text-xl font-bold text-[#EEEEF0]">سرورهای بازی فعال</h2>
+          <span class="pg-pill ltr-num">{{ servers|length }}</span>
         </div>
-        <div class="bg-[#080B18] border border-[#00D9FF]/40 rounded-xl p-4">
-          <div class="font-display-en text-2xl text-[#00D9FF]">02 — LAUNCH YOUR GAME</div>
-          <div class="text-xs text-[#9297A8] mt-1">بازی را باز کرده و وارد بخش Multiplayer شوید (اورجینال و کرک).</div>
-        </div>
-        <div class="bg-[#080B18] border border-[#FF8748]/40 rounded-xl p-4">
-          <div class="font-display-en text-2xl text-[#FF8748]">03 — ENTER PATOGH CITY</div>
-          <div class="text-xs text-[#9297A8] mt-1">بدون هزینه متصل شوید و به رویدادهای شهر بپیوندید!</div>
+        <div class="flex items-center gap-2">
+          <div class="hidden sm:flex items-center gap-1.5 bg-[#1E1E20] border border-[#2A2A2D] rounded-full p-1 text-xs">
+            <button type="button" onclick="filterHomeServers('all')" data-srv-filter="all" class="px-3 py-1 rounded-full bg-[#3264F5] text-white font-medium transition">همه</button>
+            <button type="button" onclick="filterHomeServers('cs2')" data-srv-filter="cs2" class="px-3 py-1 rounded-full text-[#A0A0A5] hover:text-white transition">کانتر ۲</button>
+            <button type="button" onclick="filterHomeServers('minecraft')" data-srv-filter="minecraft" class="px-3 py-1 rounded-full text-[#A0A0A5] hover:text-white transition">ماینکرفت</button>
+            <button type="button" onclick="filterHomeServers('generals')" data-srv-filter="generals" class="px-3 py-1 rounded-full text-[#A0A0A5] hover:text-white transition">جنرالز</button>
+          </div>
+          <a href="/servers" class="pg-circle-arrow" aria-label="مشاهده همه سرورها">←</a>
         </div>
       </div>
-      <div class="text-center">
-        <button onclick="copyToClipboard('play.patoghgame.ir')" dir="ltr"
-                class="px-5 py-2.5 rounded-full bg-[#080B18] border border-[#00D9FF] text-[#00D9FF] font-hud text-xs font-bold">
-          play.patoghgame.ir 📋
-        </button>
+
+      <div id="home-servers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        {% for server in servers %}
+        <div class="pg-row-card p-3.5 flex items-center justify-between gap-3 cursor-pointer"
+             data-server-game="{{ server.game_slug }}"
+             onclick="openConnectModal('{{ server.name }}', '{{ server.ip }}{% if server.port and server.port != '25565' %}:{{ server.port }}{% endif %}', '{{ server.ping }} • {{ server.version }}')">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="{{ server.thumb or server.image }}" alt="{{ server.game }}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#2A2A2D]">
+            <div class="min-w-0">
+              <h3 class="text-[14px] font-semibold text-[#EEEEF0] truncate">{{ server.name }}</h3>
+              <div class="flex items-center gap-2 text-[11.5px] text-[#A0A0A5] mt-0.5 truncate">
+                <span class="ltr-code text-[#A0A0A5]">{{ server.ip }}</span>
+                <span class="text-[#717178]">•</span>
+                <span class="truncate">{{ server.city_zone }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="pg-pill ltr-num">
+              {% if server.status == 'online' %}{{ server.ping }}{% else %}آفلاین{% endif %}
+            </span>
+          </div>
+        </div>
+        {% endfor %}
       </div>
     </div>
+
+    <!-- Top Players / Leaderboard Strip -->
+    <div id="leaderboard" class="pg-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base sm:text-lg font-bold text-[#EEEEF0]">برترین بازیکنان فصل</h2>
+          <span class="pg-pill ltr-num">{{ most_wanted|length }}</span>
+        </div>
+        <a href="/events" class="text-xs text-[#3264F5] hover:text-[#4675FF] font-semibold">مشاهده مسابقات ←</a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {% for player in most_wanted %}
+        <div class="pg-surface-2 p-3.5 flex items-center gap-3">
+          <img src="{{ player.avatar }}" alt="{{ player.name }}" class="w-11 h-11 rounded-full object-cover border border-[#383940] shrink-0">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[13px] font-semibold text-[#EEEEF0] truncate ltr-code">{{ player.name }}</span>
+              <span class="text-[11px] font-bold text-[#3264F5] ltr-num">#{{ player.rank }}</span>
+            </div>
+            <div class="text-[11px] text-[#A0A0A5] truncate mt-0.5">{{ player.game }}</div>
+            <div class="text-[11px] text-[#717178] mt-0.5">{{ player.bounty }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
   </section>
 
-  <!-- =====================================================================
-       SECTION 5: UNDERGROUND HEIST CONTRACTS (Events & Tournaments)
-       ===================================================================== -->
-  <section id="events" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-      <div>
-        <span class="font-hud text-xs text-[#FF8748] tracking-[0.25em] uppercase block mb-1">UNDERGROUND HEIST CONTRACTS</span>
-        <h2 class="text-3xl sm:text-5xl font-black text-[#F5F5F7]">قراردادهای ویژه شهر</h2>
-        <p class="text-sm text-[#9297A8] mt-2">پرونده‌های محرمانه تورنمنت‌ها؛ با قبول قرارداد به صورت رایگان وارد رقابت شوید.</p>
-      </div>
-      <span class="px-3.5 py-1.5 rounded-lg bg-[#FF3E9D]/15 border border-[#FF3E9D]/40 font-hud text-[11px] text-[#FF3E9D] self-start">
-        CLASSIFICATION: TOP SECRET
-      </span>
-    </div>
+  <!-- CONTEXTUAL SIDEBAR (Left ~32%) -->
+  <aside class="lg:col-span-4 space-y-5">
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-7" id="event-list">
-      {% for event in events %}
-      <article class="mission-folder rounded-3xl overflow-hidden flex flex-col justify-between">
-        <div>
-          <!-- Mission Artwork Header -->
-          <div class="relative h-44 overflow-hidden">
-            <img src="{{ event.image or '/static/images/neon-arena.jpg' }}" alt="{{ event.title }}" loading="lazy"
-                 class="w-full h-full object-cover">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#191329] via-[#191329]/45 to-transparent"></div>
-            <div class="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#FF3E9D] text-white font-hud text-[10px] font-bold tracking-wider">
-              {{ event.tag or 'CLASSIFIED' }}
-            </div>
-            <div class="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#080B18]/85 border border-white/15 font-hud text-[10px] text-[#F5D4A4]">
-              {{ event.code or 'OP-VICE' }}
-            </div>
-            <div class="absolute bottom-3 right-4 text-xs font-space font-bold text-[#00D9FF]">
-              {{ event.game }}
-            </div>
-          </div>
-
-          <div class="p-6 space-y-4">
-            <div>
-              <h3 class="text-lg font-black text-[#F5F5F7] leading-snug">{{ event.title }}</h3>
-              <div class="text-xs text-[#9297A8] mt-1.5">🕒 {{ event.date }}</div>
-            </div>
-
-            <!-- Prize Pool Banner -->
-            <div class="bg-[#080B18]/80 border border-[#FF8748]/45 rounded-2xl p-3.5 flex items-center justify-between">
-              <span class="text-[11px] text-[#9297A8]">جایزه عملیات:</span>
-              <span class="text-xs font-black text-[#F5D4A4]">💵 {{ event.prize }}</span>
-            </div>
-
-            <p class="text-xs text-[#9297A8] leading-relaxed">{{ event.description }}</p>
-          </div>
+    <!-- Module 1: Upcoming Events -->
+    <div class="pg-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-bold text-[#EEEEF0]">رویدادهای پیش‌رو</h2>
+          <span class="pg-pill ltr-num">{{ events|length }}</span>
         </div>
+        <a href="/events" class="pg-circle-arrow" aria-label="همه رویدادها">←</a>
+      </div>
 
-        <div class="p-6 pt-0 space-y-3">
-          <div class="flex justify-between items-center text-xs">
-            <span class="text-[#9297A8]">وضعیت ظرفیت:</span>
-            <span class="font-hud text-[#F5F5F7]">{{ event.registered }} / {{ event.capacity }}</span>
+      <div class="space-y-3.5">
+        {% for ev in events %}
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-[#252527] border border-[#2A2A2D] flex flex-col items-center justify-center shrink-0 leading-none">
+              <span class="text-[13px] font-bold text-[#EEEEF0]">{{ ev.day or 'جدید' }}</span>
+              <span class="text-[10px] text-[#A0A0A5] mt-1">{{ ev.month or 'آذر' }}</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13px] font-semibold text-[#EEEEF0] truncate">{{ ev.title }}</div>
+              <div class="text-[11px] text-[#A0A0A5] truncate mt-0.5">ثبت‌نام باز • {{ ev.registered }}/{{ ev.capacity }} نفر</div>
+            </div>
           </div>
 
-          {% if event.registered >= event.capacity %}
-          <button disabled class="w-full py-3 rounded-xl bg-white/5 text-[#9297A8] font-hud text-xs cursor-not-allowed">
-            CONTRACT CLOSED • ظرفیت تکمیل
+          <button type="button" onclick="openRegisterModal('{{ ev.id }}', '{{ ev.title }}')"
+                  class="text-xs font-semibold text-[#3264F5] hover:text-[#4675FF] shrink-0 cursor-pointer">
+            + ثبت‌نام
           </button>
-          {% else %}
-          <button onclick="openRegisterModal('{{ event.id }}', '{{ event.title }}')"
-                  class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF8748] to-[#FF3E9D] hover:brightness-110 text-white font-black text-xs tracking-wide shadow-lg shadow-[#FF3E9D]/25 transition">
-            ACCEPT CONTRACT • پذیرش قرارداد ✍️
-          </button>
-          {% endif %}
         </div>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 6: MOST WANTED — VCPD POLICE INVESTIGATION DATABASE
-       ===================================================================== -->
-  <section id="most-wanted" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
-    <div class="relative rounded-3xl bg-[#080B18]/90 border border-[#FF3E9D]/40 p-6 sm:p-10 shadow-2xl overflow-hidden">
-      <!-- Digital Scanning Laser Beam -->
-      <div class="vcpd-scanner-beam"></div>
-      <div class="scanlines absolute inset-0 opacity-25"></div>
-
-      <div class="relative z-10">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6 mb-8">
-          <div>
-            <span class="font-hud text-xs text-[#FF3E9D] tracking-[0.25em] uppercase block mb-1">VCPD CRIMINAL INVESTIGATION DATABASE</span>
-            <h2 class="text-2xl sm:text-4xl font-black text-[#F5F5F7]">لیست تحت تعقیب‌ترین گیمرهای شهر</h2>
-          </div>
-          <div class="px-3 py-1.5 rounded-lg bg-[#FF3E9D]/15 border border-[#FF3E9D]/50 font-hud text-[11px] text-[#FF3E9D] self-start">
-            CASE STATUS: ACTIVE
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {% for player in most_wanted %}
-          <div class="relative rounded-2xl p-5 border transition
-            {% if loop.index == 1 %}bg-gradient-to-b from-[#191329] to-[#10152A] border-[#FF3E9D] shadow-[0_0_35px_-10px_rgba(255,62,157,0.5)]
-            {% else %}bg-[#10152A]/85 border-white/15 hover:border-[#00D9FF]/50{% endif %}">
-            
-            {% if loop.index == 1 %}
-            <div class="absolute -top-3 right-4 px-3 py-0.5 rounded-full bg-gradient-to-r from-[#FF3E9D] to-[#FF8748] text-white font-hud text-[10px] font-bold shadow">
-              #1 PUBLIC ENEMY • KINGPIN
-            </div>
-            {% endif %}
-
-            <div class="flex items-center gap-4 mb-4 mt-1">
-              <img src="{{ player.avatar or '/static/images/avatar-1.jpg' }}" alt="{{ player.name }}" loading="lazy"
-                   class="w-16 h-16 rounded-2xl object-cover border-2 {% if loop.index == 1 %}border-[#FF3E9D]{% else %}border-[#00D9FF]/50{% endif %}">
-              <div>
-                <div class="font-hud text-xs text-[#9297A8]">RANK #{{ player.rank }}</div>
-                <h3 class="text-lg font-black text-[#F5F5F7]">{{ player.name }}</h3>
-                <div class="text-xs text-[#00D9FF]">{{ player.game }}</div>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
-              <div>
-                <span class="text-[10px] text-[#9297A8] block">امتیاز (XP)</span>
-                <strong class="font-hud text-[#F5D4A4]">{{ player.bounty }}</strong>
-              </div>
-              <div class="text-left">
-                <span class="text-[10px] text-[#FF3E9D] font-hud block">{{ player.status }}</span>
-                <div class="text-[#FF8748] text-xs">
-                  {% for s in range(player.wanted_level or 4) %}★{% endfor %}
-                </div>
-              </div>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
+        {% endfor %}
       </div>
     </div>
-  </section>
 
-  <!-- =====================================================================
-       SECTION 7: COMMUNITY — RETRO MIAMI STREET PAYPHONE
-       ===================================================================== -->
-  <section id="community" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full reveal-section">
-    <div class="payphone-stage relative rounded-3xl overflow-hidden border border-white/15 bg-[#10152A] grid grid-cols-1 lg:grid-cols-12 shadow-2xl">
-      
-      <!-- Left/Top Payphone Artwork -->
-      <div class="lg:col-span-7 relative min-h-[280px] sm:min-h-[380px] overflow-hidden">
-        <img src="/static/images/vice-payphone.jpg" alt="باجه تلفن همگانی شبانه وایس‌سیتی" loading="lazy"
-             class="payphone-img absolute inset-0 w-full h-full object-cover">
-        <div class="absolute inset-0 bg-gradient-to-l from-[#10152A] via-transparent to-transparent hidden lg:block"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#10152A] via-transparent to-transparent lg:hidden"></div>
-
-        <!-- Animated Signal Waves -->
-        <div class="absolute top-[38%] left-[52%] w-10 h-10 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <span class="signal-ring absolute inset-0 rounded-full border-2 border-[#00D9FF]"></span>
-          <span class="signal-ring absolute inset-0 rounded-full border-2 border-[#FF3E9D]" style="animation-delay: 1.4s;"></span>
+    <!-- Module 2: Gaming Communities -->
+    <div id="communities" class="pg-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-bold text-[#EEEEF0]">کامیونیتی‌ها</h2>
+          <span class="pg-pill ltr-num">{{ communities|length }}</span>
         </div>
+        <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" class="pg-circle-arrow" aria-label="دیسکورد">←</a>
       </div>
 
-      <!-- Right/Bottom Community Controls -->
-      <div class="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between bg-[#10152A]/95 relative z-10">
-        <div>
-          <span class="font-hud text-xs text-[#FF3E9D] tracking-[0.25em] uppercase block mb-2">STREET PAYPHONE BOOTH • LINE 06</span>
-          <h2 class="text-2xl sm:text-4xl font-black text-[#F5F5F7] mb-3">ارتباط مستقیم با شبکه شهر</h2>
-          <p class="text-sm text-[#9297A8] leading-relaxed mb-8">
-            از طریق باجه تلفن نئونی پاتوق، هم‌تیمی پیدا کنید، در ویس‌چت مسابقات شرکت کنید و جایزه خود را دریافت کنید.
-          </p>
-        </div>
-
-        <div class="space-y-3.5">
-          <a href="https://discord.gg" target="_blank" rel="noopener noreferrer"
-             class="group w-full py-4 px-5 rounded-2xl bg-[#5865F2] hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-[#5865F2]/30 transition flex items-center justify-between">
-            <div>
-              <span class="font-space tracking-wider block">JOIN DISCORD</span>
-              <span class="text-[11px] font-normal opacity-85">سرور اصلی دیسکورد پاتوق سیتی</span>
+      <div class="space-y-3.5">
+        {% for com in communities %}
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="{{ com.thumb }}" alt="{{ com.name }}" class="w-10 h-10 rounded-full object-cover border border-[#2A2A2D] shrink-0">
+            <div class="min-w-0">
+              <div class="text-[13px] font-semibold text-[#EEEEF0] truncate">{{ com.name }}</div>
+              <div class="text-[11px] text-[#A0A0A5] truncate mt-0.5">{{ com.subtitle }}</div>
             </div>
-            <span class="font-hud text-xs group-hover:-translate-x-1 transition-transform">CONNECT ↗</span>
-          </a>
+          </div>
 
-          <a href="https://t.me" target="_blank" rel="noopener noreferrer"
-             class="group w-full py-4 px-5 rounded-2xl bg-[#0088CC] hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-[#0088CC]/30 transition flex items-center justify-between">
-            <div>
-              <span class="font-space tracking-wider block">TELEGRAM CHANNEL</span>
-              <span class="text-[11px] font-normal opacity-85">اطلاع‌رسانی تورنمنت‌ها و اخبار سرور</span>
-            </div>
-            <span class="font-hud text-xs group-hover:-translate-x-1 transition-transform">OPEN ↗</span>
+          <a href="{{ com.url }}" target="_blank" rel="noopener noreferrer"
+             class="text-xs font-semibold text-[#3264F5] hover:text-[#4675FF] shrink-0">
+            {{ com.action_label }}
           </a>
         </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 8: FOOTER — LEONIDA CITY SIGNATURE
-       ===================================================================== -->
-  <footer class="relative mt-auto pt-24 pb-10 px-4 sm:px-6 lg:px-8 border-t border-white/10 overflow-hidden bg-[#080B18]">
-    <!-- Distant Vice City Skyline Backdrop -->
-    <img src="/static/images/vice-skyline-footer.jpg" alt="خط افق شبانه وایس‌سیتی" loading="lazy"
-         class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none">
-    <div class="absolute inset-0 bg-gradient-to-b from-[#080B18] via-[#080B18]/70 to-[#080B18]/95 pointer-events-none"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto space-y-8">
-      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b border-white/10 pb-8">
-        <div>
-          <div class="font-display-en text-3xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-[#FF3E9D] to-[#00D9FF]">
-            PATOGH GAME — VICE CITY
-          </div>
-          <p class="text-xs text-[#9297A8] mt-1">LEONIDA COAST • FREE GAMING SERVERS & UNDERGROUND EVENTS</p>
-        </div>
-
-        <nav class="flex flex-wrap gap-5 text-xs font-semibold text-[#9297A8]" aria-label="Footer Navigation">
-          <a href="#home" class="hover:text-[#F5F5F7] transition">HOME</a>
-          <a href="#city-map" class="hover:text-[#F5F5F7] transition">CITY MAP</a>
-          <a href="#servers" class="hover:text-[#F5F5F7] transition">SERVERS</a>
-          <a href="#events" class="hover:text-[#F5F5F7] transition">EVENTS</a>
-          <a href="#most-wanted" class="hover:text-[#F5F5F7] transition">MOST WANTED</a>
-          <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" class="hover:text-[#00D9FF] transition">DISCORD</a>
-          <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-[#00D9FF] transition">TELEGRAM</a>
-        </nav>
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9297A8]">
-        <div>© 2026 PatoghGame — تمامی حقوق برای کامیونیتی پاتوق گیم محفوظ است.</div>
-        <div class="font-hud text-[11px] text-[#00D9FF]">POWERED BY PAASTA CLOUD</div>
+        {% endfor %}
       </div>
     </div>
-  </footer>
 
-  <!-- =====================================================================
-       CINEMATIC FULL-SCREEN MISSION REGISTRATION MODAL
-       ===================================================================== -->
-  <div id="register-modal" role="dialog" aria-modal="true" aria-labelledby="modal-event-title"
-       class="fixed inset-0 z-[80] hidden bg-[#080B18]/85 backdrop-blur-2xl flex items-center justify-center p-4">
-    <div class="relative max-w-lg w-full bg-[#10152A] border border-[#FF3E9D]/60 rounded-3xl p-6 sm:p-8 shadow-[0_0_60px_-10px_rgba(255,62,157,0.45)]">
-      <button onclick="closeRegisterModal()" aria-label="بستن پنجره"
-              class="absolute top-5 left-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 text-[#F5F5F7] flex items-center justify-center transition">✕</button>
-
-      <!-- Registration Form State -->
-      <div id="modal-form-state">
-        <div class="mb-6">
-          <span class="font-hud text-[10px] text-[#FF8748] tracking-widest uppercase block">ACCEPT UNDERGROUND CONTRACT</span>
-          <h3 class="text-xl font-black text-[#F5F5F7] mt-1" id="modal-event-title">نام رویداد</h3>
+    <!-- Module 3: Popular Servers (Quick Connect) -->
+    <div class="pg-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-bold text-[#EEEEF0]">سرورهای محبوب</h2>
+          <span class="pg-pill ltr-num">3</span>
         </div>
+        <a href="/servers" class="pg-circle-arrow" aria-label="سرورها">←</a>
+      </div>
 
-        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
-          <input type="hidden" id="modal-event-id" name="event_id">
-
-          <div>
-            <label for="reg-name" class="block text-xs font-bold text-[#9297A8] mb-1.5">نام یا لقب (Player Nickname)</label>
-            <input type="text" id="reg-name" required placeholder="مثلاً: آرمان"
-                   class="w-full bg-[#080B18] border border-white/15 rounded-xl px-4 py-3 text-sm text-[#F5F5F7] focus:border-[#00D9FF] transition">
+      <div class="space-y-3.5">
+        {% for srv in servers[:3] %}
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative shrink-0">
+              <img src="{{ srv.thumb or srv.image }}" alt="{{ srv.game }}" class="w-10 h-10 rounded-xl object-cover border border-[#2A2A2D]">
+              <span class="absolute -bottom-0.5 -left-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#1E1E20] {% if srv.status == 'online' %}bg-[#36C976]{% else %}bg-[#EF5350]{% endif %}"></span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13px] font-semibold text-[#EEEEF0] truncate">{{ srv.name }}</div>
+              <div class="text-[11px] text-[#A0A0A5] mt-0.5 flex items-center gap-1.5">
+                <span class="{% if srv.status == 'online' %}text-[#36C976]{% else %}text-[#EF5350]{% endif %}">
+                  {% if srv.status == 'online' %}آنلاین{% else %}آفلاین{% endif %}
+                </span>
+                <span>•</span>
+                <span class="ltr-num">{{ srv.ping }}</span>
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label for="reg-gamertag" class="block text-xs font-bold text-[#9297A8] mb-1.5">آیدی داخل بازی (In-Game ID)</label>
-            <input type="text" id="reg-gamertag" required placeholder="مثلاً: Arman_Vice_IR"
-                   class="w-full bg-[#080B18] border border-white/15 rounded-xl px-4 py-3 text-sm text-[#F5F5F7] focus:border-[#00D9FF] transition">
-          </div>
-
-          <div>
-            <label for="reg-discord" class="block text-xs font-bold text-[#9297A8] mb-1.5">آیدی دیسکورد (Discord ID)</label>
-            <input type="text" id="reg-discord" required placeholder="مثلاً: arman_gg"
-                   class="w-full bg-[#080B18] border border-white/15 rounded-xl px-4 py-3 text-sm text-[#F5F5F7] focus:border-[#00D9FF] transition">
-          </div>
-
-          <div>
-            <label for="reg-phone" class="block text-xs font-bold text-[#9297A8] mb-1.5">شماره تماس (اختیاری)</label>
-            <input type="text" id="reg-phone" placeholder="09xxxxxxxxx"
-                   class="w-full bg-[#080B18] border border-white/15 rounded-xl px-4 py-3 text-sm text-[#F5F5F7] focus:border-[#00D9FF] transition">
-          </div>
-
-          <div id="modal-error" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/35 p-3 rounded-xl"></div>
-
-          <button type="submit" id="modal-submit-btn"
-                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#FF8748] to-[#FF3E9D] hover:brightness-110 text-white font-black text-sm shadow-lg transition">
-            تایید و امضای قرارداد (رایگان) ✍️
+          <button type="button"
+                  onclick="openConnectModal('{{ srv.name }}', '{{ srv.ip }}{% if srv.port and srv.port != '25565' %}:{{ srv.port }}{% endif %}', '{{ srv.ping }} • {{ srv.version }}')"
+                  class="pg-btn-soft-blue shrink-0">
+            اتصال
           </button>
-        </form>
-      </div>
-
-      <!-- Mission Acceptance Animation State -->
-      <div id="modal-accepted-state" class="hidden py-8 text-center space-y-4">
-        <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-4xl shadow-[0_0_30px_rgba(16,185,129,0.5)]">
-          ✓
         </div>
-        <div class="font-display-en text-4xl tracking-widest text-[#00D9FF] neon-cyan-glow">MISSION ACCEPTED</div>
-        <p id="modal-success-msg" class="text-sm text-[#F5F5F7] leading-relaxed"></p>
-        <button onclick="closeRegisterModal(true)" class="mt-4 px-6 py-2.5 rounded-xl bg-[#00D9FF] text-[#080B18] font-bold text-xs">
-          بازگشت به شهر
-        </button>
+        {% endfor %}
       </div>
     </div>
-  </div>
 
-  <!-- Toast Feedback -->
-  <div id="toast" role="status" aria-live="polite"
-       class="fixed bottom-6 left-6 z-[90] hidden bg-[#080B18]/95 border border-[#00D9FF] text-[#F5F5F7] text-xs px-4 py-3 rounded-xl shadow-[0_0_25px_rgba(0,217,255,0.35)] flex items-center gap-2.5 backdrop-blur-md">
-    <span id="toast-icon">✅</span>
-    <span id="toast-message"></span>
-  </div>
+  </aside>
 
-  <!-- Embedded City Server JSON for Interactive Map -->
-  <script id="city-servers-data" type="application/json">{{ servers|tojson|safe }}</script>
+</div>
+{% endblock %}
 
-  <!-- Motion Libraries (Deferred & Graceful Fallback) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
-  <script src="/static/js/app.js" defer></script>
-</body>
-</html>
+{% block scripts %}
+<script>
+  const HERO_FEATURES = {
+    cs2: {
+      image: "{{ games_catalog['cs2'].image }}",
+      meta: "کانتر استرایک ۲ • تیک‌ریت ۱۲۸ و پینگ داخلی",
+      title: "دنیای بازی، به سبک خودت.",
+      desc: "سرور اختصاصی بازیات رو بساز و پاتوق خودت رو داشته باش.",
+      ctaText: "ساخت سرور",
+      ctaHref: "/servers",
+      arrowHref: "/games/cs2"
+    },
+    minecraft: {
+      image: "{{ games_catalog['minecraft'].image }}",
+      meta: "ماینکرفت • Java & Bedrock (رسمی و کرک)",
+      title: "دنیای سروایول و بدوارز بدون محدودیت.",
+      desc: "با دوستانت تیم بساز، پایگاهت رو ایمن کن و در رقابت‌های هفتگی بدوارز شرکت کن.",
+      ctaText: "مشاهده سرورهای ماینکرفت",
+      ctaHref: "/games/minecraft",
+      arrowHref: "/games/minecraft"
+    },
+    generals: {
+      image: "{{ games_catalog['generals'].image }}",
+      meta: "جنرالز زیرو آور • نسخه ۱.۰۴ استاندارد",
+      title: "نبرد کلاسیک جنرالز با پینگ پایدار.",
+      desc: "مچ‌های ۱v۱ و ۲v۲ بدون لگ در لابی اختصاصی ایران با ثبت نتایج تورنمنت.",
+      ctaText: "ورود به صفحه جنرالز",
+      ctaHref: "/games/generals",
+      arrowHref: "/games/generals"
+    },
+    events: {
+      image: "{{ games_catalog['cs2'].image }}",
+      meta: "رویدادهای هفتگی • ثبت‌نام کاملاً رایگان",
+      title: "تورنمنت‌های فصلی پاتوق گیم.",
+      desc: "در مسابقات کانتر ۲، بدوارز و جنرالز ثبت‌نام کن و برای جایزه و رتبه اول بجنگ.",
+      ctaText: "مشاهده رویدادها",
+      ctaHref: "/events",
+      arrowHref: "/events"
+    }
+  };
+</script>
+{% endblock %}

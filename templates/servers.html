@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}سرورهای بازی | پاتوق گیم{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header + Filters -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-[28px] font-bold text-[#EEEEF0]">سرورهای بازی و کتابخانه بازی‌ها</h1>
+      <p class="text-xs sm:text-sm text-[#A0A0A5] mt-1">اتصال مستقیم به سرورهای عمومی پاتوق گیم در ۳ بازی فعال فعلی با پینگ پایین</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="filterDirectory('all')" data-dir-filter="all" class="px-3.5 py-2 rounded-xl bg-[#3264F5] text-white text-xs font-semibold transition">همه بازی‌ها</button>
+      <button type="button" onclick="filterDirectory('cs2')" data-dir-filter="cs2" class="px-3.5 py-2 rounded-xl bg-[#1E1E20] border border-[#2A2A2D] text-[#A0A0A5] hover:text-white text-xs font-medium transition">کانتر استرایک ۲</button>
+      <button type="button" onclick="filterDirectory('minecraft')" data-dir-filter="minecraft" class="px-3.5 py-2 rounded-xl bg-[#1E1E20] border border-[#2A2A2D] text-[#A0A0A5] hover:text-white text-xs font-medium transition">ماینکرفت</button>
+      <button type="button" onclick="filterDirectory('generals')" data-dir-filter="generals" class="px-3.5 py-2 rounded-xl bg-[#1E1E20] border border-[#2A2A2D] text-[#A0A0A5] hover:text-white text-xs font-medium transition">جنرالز زیرو آور</button>
+    </div>
+  </div>
+
+  <!-- Featured Game Pages Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    {% for slug, game in games_catalog.items() %}
+    <a href="/games/{{ slug }}" class="pg-card pg-artwork-zoom overflow-hidden group block">
+      <div class="relative h-44 overflow-hidden bg-[#161618]">
+        <img src="{{ game.image }}" alt="{{ game.title }}" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1E1E20] via-[#1E1E20]/20 to-transparent"></div>
+        <span class="absolute top-3 right-3 pg-pill ltr-code">{{ game.en_title }}</span>
+      </div>
+      <div class="p-5 pt-3">
+        <h2 class="text-base font-bold text-[#EEEEF0] group-hover:text-[#3264F5] transition">{{ game.title }}</h2>
+        <p class="text-xs text-[#A0A0A5] mt-1.5 line-clamp-2">{{ game.tagline }}</p>
+        <div class="mt-4 pt-3 border-t border-[#2A2A2D] flex items-center justify-between text-xs">
+          <span class="text-[#717178]">{{ game.short_meta }}</span>
+          <span class="text-[#3264F5] font-semibold">مشاهده صفحه ←</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- 68/32 Server List & Config Preview -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Public Servers Catalog (68%) -->
+    <div class="lg:col-span-8 space-y-3.5">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-lg font-bold text-[#EEEEF0]">فهرست کامل سرورهای عمومی فعال</h2>
+        <span class="text-xs text-[#717178]">برای اتصال یا کپی IP روی هر سرور کلیک کنید</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="directory-grid">
+        {% for server in servers %}
+        <div class="pg-row-card p-4 flex flex-col justify-between gap-4" data-dir-item="{{ server.game_slug }}">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="{{ server.thumb or server.image }}" alt="{{ server.game }}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#2A2A2D]">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-[#EEEEF0] truncate">{{ server.name }}</h3>
+                <p class="text-[11.5px] text-[#A0A0A5] truncate mt-0.5">{{ server.version }}</p>
+              </div>
+            </div>
+            <span class="pg-pill flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full {% if server.status == 'online' %}bg-[#36C976]{% else %}bg-[#EF5350]{% endif %}"></span>
+              <span class="ltr-num">{{ server.ping }}</span>
+            </span>
+          </div>
+
+          <p class="text-xs text-[#A0A0A5] leading-relaxed">{{ server.description }}</p>
+
+          <div class="pt-3 border-t border-[#2A2A2D] flex items-center justify-between gap-2">
+            <div class="text-xs text-[#717178] flex items-center gap-2">
+              <code class="text-[#EEEEF0] ltr-code">{{ server.ip }}{% if server.port and server.port != '25565' %}:{{ server.port }}{% endif %}</code>
+              <span>•</span>
+              <span class="ltr-num">{{ server.players }}/{{ server.max_players }}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button"
+                      onclick="copyToClipboard('{{ server.ip }}{% if server.port and server.port != '25565' %}:{{ server.port }}{% endif %}')"
+                      class="pg-btn-secondary px-3 py-1.5 text-xs">
+                کپی IP
+              </button>
+              <button type="button"
+                      onclick="openConnectModal('{{ server.name }}', '{{ server.ip }}{% if server.port and server.port != '25565' %}:{{ server.port }}{% endif %}', '{{ server.ping }} • {{ server.version }}')"
+                      class="pg-btn-soft-blue">
+                اتصال
+              </button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Proposed Custom Server Builder Module (Clearly Labeled per Section 4 & 20) -->
+    <aside class="lg:col-span-4 space-y-4">
+      <div class="pg-card p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold text-[#EEEEF0]">ساخت سرور اختصاصی</h2>
+          <span class="pg-pill text-[#E5AE54]">پیشنهادی (Proposed)</span>
+        </div>
+        <p class="text-xs text-[#A0A0A5] leading-relaxed mb-4">
+          پیش‌نمایش رابط پیکربندی سرور اختصاصی پاتوق گیم؛ درگاه پرداخت و ایجاد خودکار کانتینر در فاز بعدی متصل می‌شود.
+        </p>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-[#A0A0A5] mb-1.5">انتخاب بازی</label>
+            <select id="preview-game-select" onchange="updateBuilderPreview()" class="w-full bg-[#141416] border border-[#2A2A2D] rounded-xl px-3 py-2 text-[#EEEEF0] focus:outline-none focus:border-[#3264F5]">
+              <option value="Counter-Strike 2">کانتر استرایک ۲ (۱۲۸ تیک)</option>
+              <option value="Minecraft">ماینکرفت (Paper / Bedwars)</option>
+              <option value="C&C Generals">جنرالز زیرو آور (روم تورنمنت)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[#A0A0A5] mb-1.5">منابع و ظرفیت</label>
+            <select id="preview-tier-select" onchange="updateBuilderPreview()" class="w-full bg-[#141416] border border-[#2A2A2D] rounded-xl px-3 py-2 text-[#EEEEF0] focus:outline-none focus:border-[#3264F5]">
+              <option value="4GB RAM • 10 اسلات">پکیج اسکواد (۴GB RAM • ۱۰ اسلات)</option>
+              <option value="8GB RAM • 32 اسلات">پکیج کلن (۸GB RAM • ۳۲ اسلات)</option>
+              <option value="16GB RAM • 64 اسلات">پکیج تورنمنت (۱۶GB RAM • ۶۴ اسلات)</option>
+            </select>
+          </div>
+
+          <div class="pg-surface-2 p-3 space-y-1.5">
+            <div class="flex justify-between text-[#A0A0A5]">
+              <span>بازی انتخابی:</span>
+              <span id="preview-game-out" class="text-[#EEEEF0] font-semibold">Counter-Strike 2</span>
+            </div>
+            <div class="flex justify-between text-[#A0A0A5]">
+              <span>مشخصات:</span>
+              <span id="preview-tier-out" class="text-[#EEEEF0] ltr-num">4GB RAM • 10 اسلات</span>
+            </div>
+            <div class="flex justify-between text-[#A0A0A5]">
+              <span>دیتاسنتر:</span>
+              <span class="text-[#36C976]">تهران (پینگ داخلی)</span>
+            </div>
+          </div>
+
+          <a href="https://discord.gg" target="_blank" rel="noopener noreferrer"
+             class="w-full py-2.5 pg-btn-primary inline-flex items-center justify-center">
+            درخواست سرور تست در دیسکورد
+          </a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</div>
+{% endblock %}

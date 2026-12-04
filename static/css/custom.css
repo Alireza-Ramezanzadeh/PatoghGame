@@ -1,363 +1,371 @@
 /* ==========================================================================
-   PATOGH GAME — VICE CITY EDITION | AAA DESIGN SYSTEM
+   PATOGH GAME — MODULAR DARK DESIGN SYSTEM
+   Tokens aligned with the approved dark neutral visual system (#121212 / #3264F5)
+   Note: Yekan Bakh assets are not present locally; Vazirmatn + Inter act as clean fallbacks
+   until YekanBakh .woff2 files are placed in /static/fonts/.
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --vice-pink: #FF3E9D;
-  --neon-cyan: #00D9FF;
-  --sunset-orange: #FF8748;
-  --electric-purple: #8A4FFF;
+  --bg-base: #121212;
+  --surface-primary: #1E1E20;
+  --surface-secondary: #252527;
+  --surface-elevated: #2B2C30;
+  --surface-hover: #303136;
 
-  --midnight-navy: #080B18;
-  --deep-ocean: #10152A;
-  --dark-purple: #191329;
+  --accent-primary: #3264F5;
+  --accent-hover: #4675FF;
+  --accent-soft: rgba(50, 100, 245, 0.14);
+  --accent-soft-hover: rgba(50, 100, 245, 0.24);
 
-  --warm-sand: #F5D4A4;
-  --vice-white: #F5F5F7;
-  --muted-gray: #9297A8;
+  --text-primary: #EEEEF0;
+  --text-secondary: #A0A0A5;
+  --text-muted: #717178;
+
+  --border-subtle: #2A2A2D;
+  --border-strong: #383940;
+
+  --status-success: #36C976;
+  --status-warning: #E5AE54;
+  --status-error: #EF5350;
+
+  --radius-hero: 22px;
+  --radius-card: 20px;
+  --radius-row: 16px;
+  --radius-btn: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
-  background-color: var(--midnight-navy);
-  color: var(--vice-white);
   scroll-behavior: smooth;
+  background-color: var(--bg-base);
 }
 
 body {
-  background-color: var(--midnight-navy);
-  color: var(--vice-white);
-  font-family: 'Vazirmatn', 'Estedad', 'Inter', sans-serif;
-  overflow-x: hidden;
+  margin: 0;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'YekanBakh', 'Yekan Bakh', 'Vazirmatn', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-/* Typography Helpers */
-.font-display-en {
-  font-family: 'Bebas Neue', 'Space Grotesk', sans-serif;
-  letter-spacing: 0.06em;
+.ltr-num,
+.ltr-code {
+  direction: ltr;
+  unicode-bidi: embed;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
-.font-space {
-  font-family: 'Space Grotesk', 'Vazirmatn', sans-serif;
+/* Main Modular Container */
+.pg-shell {
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
-.font-hud {
-  font-family: 'Orbitron', monospace;
-}
-
-/* Subtle Chromatic Aberration (AAA Title Treatment) */
-.chromatic-title {
-  text-shadow:
-    -1.5px 0 rgba(0, 217, 255, 0.55),
-    1.5px 0 rgba(255, 62, 157, 0.55),
-    0 12px 35px rgba(0, 0, 0, 0.85);
-}
-
-/* Controlled Neon Text Accents */
-.neon-pink-glow {
-  text-shadow: 0 0 10px rgba(255, 62, 157, 0.65), 0 0 28px rgba(255, 62, 157, 0.35);
-}
-
-.neon-cyan-glow {
-  text-shadow: 0 0 10px rgba(0, 217, 255, 0.65), 0 0 28px rgba(0, 217, 255, 0.35);
-}
-
-/* Film Grain & Light Leaks */
-.film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
-
-.perspective-grid {
-  background-image:
-    linear-gradient(to right, rgba(138, 79, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 217, 255, 0.12) 1px, transparent 1px);
-  background-size: 48px 48px;
-  transform: perspective(600px) rotateX(60deg);
-  transform-origin: center top;
-}
-
-/* Cinematic Intro Loader */
-#vice-preloader {
-  background: radial-gradient(circle at 50% 45%, #191329 0%, #080B18 75%);
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
-}
-
-#vice-preloader.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* Floating Navigation States */
-.vice-nav {
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background-color 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease;
-}
-
-.vice-nav.is-scrolled {
-  background: rgba(8, 11, 24, 0.82);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom-color: rgba(255, 62, 157, 0.28);
-  box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.75);
-}
-
-/* Interactive City Map Pins & Stronghold Fog-of-War */
-.map-pin-btn {
-  transform: translate(-50%, -50%);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.map-pin-btn:hover,
-.map-pin-btn.is-active {
-  transform: translate(-50%, -50%) scale(1.12);
-  z-index: 35;
-}
-
-.map-pin-ring {
-  animation: mapPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes mapPing {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.85;
-  }
-  75%, 100% {
-    transform: scale(2.25);
-    opacity: 0;
+@media (max-width: 767px) {
+  .pg-shell {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
-/* Mystery '?' Beacon inside Fog of War */
-.fog-mystery-beacon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 217, 255, 0.35) 0%, rgba(8, 11, 24, 0.85) 70%);
-  border: 1.5px solid rgba(0, 217, 255, 0.8);
-  box-shadow: 0 0 18px rgba(0, 217, 255, 0.55), 0 0 36px rgba(255, 135, 72, 0.25);
-  display: flex;
+/* Floating Horizontal Navigation Bar */
+.pg-nav {
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  min-height: 72px;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+@media (max-width: 767px) {
+  .pg-nav {
+    min-height: 62px;
+    border-radius: 16px;
+  }
+}
+
+.pg-nav-link {
+  position: relative;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 8px 4px;
+  transition: color 150ms ease;
+  white-space: nowrap;
+}
+
+.pg-nav-link:hover {
+  color: var(--text-primary);
+}
+
+.pg-nav-link.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.pg-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: var(--accent-primary);
+  box-shadow: 0 0 8px rgba(50, 100, 245, 0.7);
+}
+
+/* Modular Cards & Surfaces */
+.pg-card {
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.pg-row-card {
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-row);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.pg-row-card:hover {
+  background-color: var(--surface-secondary);
+  border-color: var(--border-strong);
+}
+
+.pg-surface-2 {
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+/* Neutral Pills & Icon Buttons */
+.pg-pill {
+  background-color: #28282C;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pg-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #00D9FF;
-  font-family: 'Orbitron', monospace;
-  font-weight: 800;
-  font-size: 16px;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
 }
 
-.fog-mystery-ring-outer {
-  position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 135, 72, 0.45);
-  animation: radarSpin 8s linear infinite;
-  pointer-events: none;
+.pg-icon-btn:hover {
+  background-color: var(--surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
 }
 
-/* Searchlight Crosshair inside Fog Stage */
-#fog-crosshair {
-  position: absolute;
-  width: 110px;
-  height: 110px;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 25;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+.pg-circle-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
-#fog-map-stage:hover #fog-crosshair {
-  opacity: 1;
+.pg-circle-arrow:hover {
+  background-color: var(--surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
 }
 
-/* Stronghold Bottom Tactical Bar */
-.stronghold-hud-bar {
-  background: linear-gradient(180deg, rgba(16, 21, 42, 0.94) 0%, rgba(8, 11, 24, 0.98) 100%);
-  border-top: 1px solid rgba(0, 217, 255, 0.35);
-  box-shadow: 0 -12px 35px rgba(0, 0, 0, 0.75);
+/* Primary & Soft Interactive Buttons */
+.pg-btn-primary {
+  background-color: var(--accent-primary);
+  color: #FFFFFF;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: background-color 150ms ease, transform 120ms ease;
+  cursor: pointer;
 }
 
-/* District Showcase Cards (Distinct Identities) */
-.district-card {
+.pg-btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.pg-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.pg-btn-soft-blue {
+  background-color: var(--accent-soft);
+  color: #6B92FF;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  transition: background-color 150ms ease, color 150ms ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pg-btn-soft-blue:hover {
+  background-color: var(--accent-soft-hover);
+  color: #96B2FF;
+}
+
+.pg-btn-secondary {
+  background-color: var(--surface-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.pg-btn-secondary:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* Hero Featured Showcase */
+.pg-hero-stage {
   position: relative;
+  border-radius: var(--radius-hero);
   overflow: hidden;
-  border-radius: 1.5rem;
-  border: 1px solid rgba(245, 245, 247, 0.12);
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-primary);
+  min-height: 460px;
 }
 
-.district-card .district-bg {
-  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+@media (max-width: 1023px) {
+  .pg-hero-stage {
+    min-height: 360px;
+    border-radius: 20px;
+  }
 }
 
-.district-card:hover {
-  transform: translateY(-6px);
-}
-
-.district-card:hover .district-bg {
-  transform: scale(1.07);
-}
-
-.district-malibu:hover {
-  border-color: rgba(255, 135, 72, 0.75);
-  box-shadow: 0 24px 50px -16px rgba(255, 62, 157, 0.42);
-}
-
-.district-docks:hover {
-  border-color: rgba(0, 217, 255, 0.75);
-  box-shadow: 0 24px 50px -16px rgba(0, 217, 255, 0.38);
-}
-
-.district-arena:hover {
-  border-color: rgba(138, 79, 255, 0.8);
-  box-shadow: 0 24px 50px -16px rgba(138, 79, 255, 0.48);
-}
-
-/* Light Sweep on District Hover */
-.district-light-sweep {
+.pg-hero-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.8s ease;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: opacity 380ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.district-card:hover .district-light-sweep {
-  transform: translateX(120%);
+.pg-hero-stage:hover .pg-hero-bg {
+  transform: scale(1.025);
 }
 
-/* Ocean Drive Physical Billboard */
-.billboard-screen-perspective {
-  transform: perspective(1100px) rotateY(8deg) skewY(1.2deg);
-  transform-origin: center center;
-}
-
-.billboard-lamp-glow {
-  background: radial-gradient(ellipse at top, rgba(245, 212, 164, 0.28) 0%, transparent 70%);
-  animation: lampFlicker 6s infinite;
-}
-
-@keyframes lampFlicker {
-  0%, 94%, 96%, 100% { opacity: 1; }
-  95%, 97% { opacity: 0.68; }
-}
-
-/* Underground Heist Mission Cards */
-.mission-folder {
-  background: linear-gradient(160deg, rgba(25, 19, 41, 0.94) 0%, rgba(16, 21, 42, 0.96) 100%);
-  border: 1px solid rgba(255, 135, 72, 0.35);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
-}
-
-.mission-folder:hover {
-  transform: translateY(-5px);
-  border-color: var(--vice-pink);
-  box-shadow: 0 20px 44px -14px rgba(255, 62, 157, 0.38);
-}
-
-/* VCPD Scanning Laser Animation */
-.vcpd-scanner-beam {
+.pg-hero-vignette {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, #00D9FF 30%, #FF3E9D 70%, transparent 100%);
-  box-shadow: 0 0 16px rgba(0, 217, 255, 0.8);
-  animation: vcpdScan 4.5s ease-in-out infinite;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(18, 18, 20, 0.55) 0%, rgba(18, 18, 20, 0.12) 48%, rgba(18, 18, 20, 0.72) 100%),
+    linear-gradient(180deg, rgba(18, 18, 20, 0.10) 0%, rgba(18, 18, 20, 0.75) 100%);
   pointer-events: none;
 }
 
-@keyframes vcpdScan {
-  0% { top: 6%; opacity: 0; }
-  10%, 90% { opacity: 0.9; }
-  50% { top: 92%; }
-  100% { top: 6%; opacity: 0; }
+.pg-hero-frosted {
+  background: rgba(24, 24, 28, 0.76);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
 }
 
-/* Community Street Payphone Stage */
-.payphone-stage {
-  transition: box-shadow 0.45s ease, border-color 0.45s ease;
+.pg-switcher-card {
+  background: rgba(24, 24, 28, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  cursor: pointer;
 }
 
-.payphone-stage:hover {
-  border-color: rgba(255, 62, 157, 0.7);
-  box-shadow: 0 0 50px -12px rgba(255, 62, 157, 0.42), 0 0 35px -15px rgba(0, 217, 255, 0.35);
+.pg-switcher-card:hover {
+  background: rgba(34, 34, 40, 0.88);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
-.payphone-stage:hover .payphone-img {
+.pg-switcher-card.is-active {
+  background: rgba(26, 30, 44, 0.90);
+  border-color: rgba(50, 100, 245, 0.75);
+  box-shadow: 0 0 0 1px rgba(50, 100, 245, 0.35);
+}
+
+/* Subtle Card Hover Artwork Zoom */
+.pg-artwork-zoom img {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pg-artwork-zoom:hover img {
   transform: scale(1.04);
-  filter: brightness(1.12) contrast(1.05);
 }
 
-.payphone-img {
-  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
-}
-
-.signal-ring {
-  animation: signalPulse 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
-@keyframes signalPulse {
-  0% { transform: scale(0.8); opacity: 0.75; }
-  100% { transform: scale(1.9); opacity: 0; }
-}
-
-/* Environmental Traffic Light Streaks (Hero) */
-@keyframes trafficDriveLeft {
-  0% { transform: translateX(110%); opacity: 0; }
-  15%, 85% { opacity: 0.75; }
-  100% { transform: translateX(-120%); opacity: 0; }
-}
-
-.traffic-streak {
-  animation: trafficDriveLeft 9s linear infinite;
-}
-
-/* Scanline Texture */
-.scanlines {
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
-  background-size: 100% 3px;
-  pointer-events: none;
-}
-
-/* Focus Accessibility */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--neon-cyan);
-  outline-offset: 2px;
-}
-
-/* Custom Scrollbar */
+/* Custom Dark Scrollbar */
 ::-webkit-scrollbar {
-  width: 9px;
-}
-::-webkit-scrollbar-track {
-  background: var(--midnight-navy);
-}
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--vice-pink) 0%, var(--electric-purple) 100%);
-  border-radius: 5px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--vice-pink);
+  width: 8px;
+  height: 8px;
 }
 
-/* Respect Reduced Motion */
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2C2D32;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3B3D45;
+}
+
+/* Respect Reduced Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  #vice-preloader {
-    display: none !important;
   }
 }
