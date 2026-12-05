@@ -21,18 +21,18 @@
         <div class="pg-hero-frosted p-5 sm:p-6">
           <div class="flex items-center gap-2 text-[11px] font-medium text-[#A0A0A5] mb-2">
             <span class="w-2 h-2 rounded-full bg-[#36C976]"></span>
-            <span id="hero-meta-badge">پاتوق گیم • {{ active_servers_count }} سرور فعال با پینگ داخلی</span>
+            <span id="hero-meta-badge">قرارگاه گیمرهای ایران • {{ active_servers_count }} سرور با پینگ زیر ۳۰ms</span>
           </div>
           <h1 id="hero-title" class="text-2xl sm:text-[32px] font-bold text-[#EEEEF0] leading-snug tracking-tight">
             دنیای بازی، به سبک خودت.
           </h1>
           <p id="hero-desc" class="text-[13px] sm:text-sm text-[#B4B6C0] mt-2 leading-relaxed">
-            سرور اختصاصی بازیات رو بساز و پاتوق خودت رو داشته باش.
+            با پینگ داخلی و بدون فیلترشکن وارد سرورهای کانتر ۲، ماینکرفت ۱.۲۱.۱ و جنرالز شو یا در رویدادهای رایگان هم‌تیمی پیدا کن.
           </p>
 
           <div class="mt-5 flex items-center gap-3">
             <a id="hero-primary-cta" href="/servers" class="pg-btn-primary px-6 py-2.5 inline-flex items-center justify-center">
-              ساخت سرور
+              مشاهده سرورها
             </a>
             <a id="hero-secondary-arrow" href="/games/cs2" aria-label="مشاهده صفحه بازی"
                class="w-10 h-10 rounded-full bg-[#3264F5] hover:bg-[#4675FF] text-white inline-flex items-center justify-center transition">
@@ -49,7 +49,7 @@
           <img src="/static/images/thumb-cs2.jpg" alt="کانتر استرایک ۲" class="w-12 h-12 rounded-xl object-cover shrink-0">
           <div class="min-w-0">
             <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">کانتر استرایک ۲</div>
-            <div class="text-[11px] text-[#A0A0A5] truncate">رقابتی ۵v۵ • پینگ ۲۴ms</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">۱۲۸ تیک • لیگ ۱v۱ و اسکرم ۵v۵</div>
           </div>
         </button>
 
@@ -57,8 +57,8 @@
                 class="pg-switcher-card p-2.5 flex items-center gap-3 text-right">
           <img src="/static/images/game-minecraft.jpg" alt="ماینکرفت" class="w-12 h-12 rounded-xl object-cover shrink-0">
           <div class="min-w-0">
-            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">ماینکرفت</div>
-            <div class="text-[11px] text-[#A0A0A5] truncate">سروایول و بدوارز • جاوا و بدراک</div>
+            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">ماینکرفت ۱.۲۱.۱</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">رسمی و کرک • جاوا ۱.۲۰ تا ۱.۲۱.۴+</div>
           </div>
         </button>
 
@@ -67,7 +67,7 @@
           <img src="/static/images/thumb-generals.jpg" alt="جنرالز زیرو آور" class="w-12 h-12 rounded-xl object-cover shrink-0">
           <div class="min-w-0">
             <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">جنرالز زیرو آور</div>
-            <div class="text-[11px] text-[#A0A0A5] truncate">لابی کلاسیک و مچ‌میکینگ اختصاصی</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">پچ ۱.۰۴ + GenTool • بدون گیم‌رنجر</div>
           </div>
         </button>
 
@@ -79,8 +79,8 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">رویدادهای هفتگی</div>
-            <div class="text-[11px] text-[#A0A0A5] truncate">مسابقات رایگان با جوایز فصلی</div>
+            <div class="text-[13.5px] font-semibold text-[#EEEEF0] truncate">رویدادهای رایگان</div>
+            <div class="text-[11px] text-[#A0A0A5] truncate">{{ events|length }} ایونت فعال برای ساخت تیم</div>
           </div>
         </button>
       </div>
@@ -174,7 +174,7 @@
       </div>
 
       <div class="space-y-3.5">
-        {% for ev in events %}
+        {% for ev in events[:4] %}
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-11 h-11 rounded-xl bg-[#252527] border border-[#2A2A2D] flex flex-col items-center justify-center shrink-0 leading-none">
@@ -276,37 +276,37 @@
   const HERO_FEATURES = {
     cs2: {
       image: "{{ games_catalog['cs2'].image }}",
-      meta: "کانتر استرایک ۲ • تیک‌ریت ۱۲۸ و پینگ داخلی",
+      meta: "کانتر استرایک ۲ • تیک‌ریت ۱۲۸ و پینگ زیر ۳۰ms",
       title: "دنیای بازی، به سبک خودت.",
-      desc: "سرور اختصاصی بازیات رو بساز و پاتوق خودت رو داشته باش.",
-      ctaText: "ساخت سرور",
+      desc: "با پینگ داخلی و بدون فیلترشکن وارد سرورهای کانتر ۲، ماینکرفت ۱.۲۱.۱ و جنرالز شو یا در رویدادهای رایگان هم‌تیمی پیدا کن.",
+      ctaText: "مشاهده سرورها",
       ctaHref: "/servers",
       arrowHref: "/games/cs2"
     },
     minecraft: {
       image: "{{ games_catalog['minecraft'].image }}",
-      meta: "ماینکرفت • Java & Bedrock (رسمی و کرک)",
-      title: "دنیای سروایول و بدوارز بدون محدودیت.",
-      desc: "با دوستانت تیم بساز، پایگاهت رو ایمن کن و در رقابت‌های هفتگی بدوارز شرکت کن.",
-      ctaText: "مشاهده سرورهای ماینکرفت",
+      meta: "ماینکرفت ۱.۲۱.۱ • پشتیبانی ۱.۲۰.۱ تا ۱.۲۱.۴+ و بدراک (رسمی/کرک)",
+      title: "فصل جدید سروایول و بدوارز رفیق‌یاب.",
+      desc: "بدون نیاز به اکانت اورجینال و با پینگ داخلی وارد دنیای ۱.۲۱.۱ شو، تیمت رو بساز و در ایونت شب اول بقا ثبت‌نام کن.",
+      ctaText: "ورود به سرورهای ماینکرفت",
       ctaHref: "/games/minecraft",
       arrowHref: "/games/minecraft"
     },
     generals: {
       image: "{{ games_catalog['generals'].image }}",
-      meta: "جنرالز زیرو آور • نسخه ۱.۰۴ استاندارد",
-      title: "نبرد کلاسیک جنرالز با پینگ پایدار.",
-      desc: "مچ‌های ۱v۱ و ۲v۲ بدون لگ در لابی اختصاصی ایران با ثبت نتایج تورنمنت.",
-      ctaText: "ورود به صفحه جنرالز",
+      meta: "جنرالز زیرو آور • پچ استاندارد ۱.۰۴ + GenTool",
+      title: "نبرد کلاسیک جنرالز بدون گیم‌رنجر و لگ.",
+      desc: "مچ‌های ۱v۱ کینگ آو دِ هیل، ۲v۲ رندوم‌آرمی و کارگاه نصب سریع برای ویندوز ۱۱ در لابی اختصاصی ایران.",
+      ctaText: "راه‌اندازی و اتصال جنرالز",
       ctaHref: "/games/generals",
       arrowHref: "/games/generals"
     },
     events: {
       image: "{{ games_catalog['cs2'].image }}",
-      meta: "رویدادهای هفتگی • ثبت‌نام کاملاً رایگان",
-      title: "تورنمنت‌های فصلی پاتوق گیم.",
-      desc: "در مسابقات کانتر ۲، بدوارز و جنرالز ثبت‌نام کن و برای جایزه و رتبه اول بجنگ.",
-      ctaText: "مشاهده رویدادها",
+      meta: "رویدادهای رایگان هفتگی • ساخت کامیونیتی بدون ورودی",
+      title: "تورنمنت‌های رایگان و هم‌تیمی‌یاب پاتوق.",
+      desc: "در ۶ رویداد رایگان کانتر ۲، بدوارز ۱.۲۱.۱ و جنرالز ثبت‌نام کن، هم‌تیمی پیدا کن و در جدول برترین‌های فصل بدرخش.",
+      ctaText: "ثبت‌نام رایگان در رویدادها",
       ctaHref: "/events",
       arrowHref: "/events"
     }
